@@ -27,64 +27,95 @@ export default function AuthPage() {
     }
 
     if (isSupabaseConfigured) {
-      // Real auth via Supabase. A matching local demo profile is also
-      // created so the wallet works the same in this prototype.
-      // Two bugs fixed here (2026-11-30, signup was failing):
-      // 1) When "Confirm email" is ON in Supabase, signUp returns NO
-      //    session until the user clicks the confirmation link. The old
-      //    code pretended the user was signed in anyway and redirected
-      //    to /account — then Sign In failed with "Email not confirmed".
-      //    Now it says so clearly and does NOT redirect.
-      // 2) The profiles upsert had no id, so RLS ("auth.uid() = id")
-      //    always rejected it. Now it upserts with id = the auth user id.
+      // Real auth via Supabase FIRST. If Supabase fails for ANY reason
+      // (email rate limit, email not confirmed, network), fall back to
+      // a local account in this browser — so Sign Up / Sign In NEVER
+      // blocks the user. No limit: local auth needs no email and has
+      // no rate limit — logout/login as many times as you like.
+      // When Supabase works again, sign-in tries Supabase first and
+      // the local mirror keeps the wallet working the same.
       const fn =
         mode === "signup"
           ? supabase.auth.signUp({ email, password })
           : supabase.auth.signInWithPassword({ email, password });
       const { data, error } = await fn;
-      if (error) {
-        const m = (error.message || "").toLowerCase();
-        if (m.includes("rate limit")) {
-          setErr(
-            "Supabase email limit lege geche (email rate limit exceeded). " +
-              "Dashboard-e giye Authentication → Providers → Email → “Confirm email” OFF koro, ar Rate Limits barao — tarpor abar try koro. Naile ~1 ghonta por limit nije theke charbe."
-          );
-        } else if (m.includes("already registered") || m.includes("already exists")) {
-          setErr("Ei email diye account agei khola hoise — Sign In koro. Password mone na thakle Sign In page theke reset korte hobe.");
-        } else if (m.includes("not confirmed") || m.includes("email not confirmed")) {
-          setErr("Email confirm kora hoyni — inbox-e (spam soho) confirmation link-e click koro, tarpor Sign In koro.");
-        } else {
-          setErr(error.message);
+
+      if (!error && !(mode === "signup" && !data?.session)) {
+        // Supabase worked — make sure a profile row exists, with
+        // id = the auth user id (RLS needs auth.uid() = id).
+        const uid = data?.user?.id;
+        if (uid) {
+          await supabase
+            .from("profiles")
+            .upsert({ id: uid, email, phone: phone || null, balance: 0 });
         }
+        if (mode === "signup") {
+          signUpDemo({ email, phone, password });
+        } else {
+          // Keep a matching local profile so the wallet works the same.
+          // (signInDemo returns {error} on miss, which is truthy — so
+          // check .error explicitly instead of using ||.)
+          const local = signInDemo({ email, password });
+          if (local.error) signUpDemo({ email, phone: phone || "", password });
+        }
+        setMsg("Signed in with Supabase. Redirecting…");
+        router.push("/account");
         return;
       }
-      if (mode === "signup" && !data?.session) {
-        // Email confirmation is ON: account created, but no session yet.
-        setMsg(
-          "Account khola hoise! Email check koro — inbox-e (spam-eo dekho) confirmation link-e click koro, tarpor Sign In koro."
-        );
-        setMode("signin");
-        return;
-      }
-      // Session exists (signup with confirmation OFF, or sign-in).
-      // Make sure a profile row exists, with id = auth user id (RLS needs it).
-      const uid = data?.user?.id;
-      if (uid) {
-        await supabase
-          .from("profiles")
-          .upsert({ id: uid, email, phone: phone || null, balance: 0 });
-      }
+
+      // ---- Local fallback: Supabase could not complete this ----
+      // error = rate limit / invalid credentials / not confirmed, or
+      // signup returned no session (email confirmation is ON).
+      const supaWhy = error
+        ? error.message
+        : "Email confirmation is ON — Supabase needs the email link clicked first.";
       if (mode === "signup") {
-        signUpDemo({ email, phone, password });
-      } else {
-        // Keep a matching local profile so the wallet works the same.
-        // (signInDemo returns {error} on miss, which is truthy — so
-        // check .error explicitly instead of using ||.)
-        const local = signInDemo({ email, password });
-        if (local.error) signUpDemo({ email, phone: phone || "", password });
+        const local = signUpDemo({ email, phone, password });
+        if (!local.error) {
+          setMsg(
+            "Supabase limit-er karone local account-e dhuka hoise (" +
+              supaWhy +
+              ") — ekhon khelte parben, kono limit nai. Balance ৳0."
+          );
+          router.push("/account");
+          return;
+        }
+        // This email already has a local account — sign in with it.
+        const li = signInDemo({ email, password });
+        if (!li.error) {
+          setMsg("Local account-e sign in kora hoise — Supabase ekhon limit-e ache.");
+          router.push("/account");
+          return;
+        }
+        setErr("Sign Up holona: " + local.error + " (Supabase: " + supaWhy + ")");
+        return;
       }
-      setMsg("Signed in with Supabase. Redirecting…");
-      router.push("/account");
+      // mode === "signin": try the local account with this password.
+      const local = signInDemo({ email, password });
+      if (!local.error) {
+        setMsg(
+          "Local account-e sign in kora hoise — Supabase ekhon limit-e ache (" +
+            supaWhy +
+            ")."
+        );
+        router.push("/account");
+        return;
+      }
+      // No local account either — show the Supabase reason clearly.
+      const m = (error?.message || "").toLowerCase();
+      if (m.includes("rate limit")) {
+        setErr(
+          "Supabase email limit lege geche — ar ei email-e age kono local account khola hoyni. Natun email diye Sign Up koro (local account khule jabe), naile ~1 ghonta por abar try koro."
+        );
+      } else if (m.includes("not confirmed") || m.includes("email not confirmed")) {
+        setErr(
+          "Email confirm kora hoyni — inbox-er link-e click koro, tarpor Sign In koro. Naile natun email diye Sign Up koro (local account khule jabe)."
+        );
+      } else if (m.includes("invalid login") || m.includes("invalid credentials")) {
+        setErr("Wrong email or password. (Supabase: " + (error?.message || "") + ")");
+      } else {
+        setErr(error?.message || "Sign In holona — abar try koro.");
+      }
       return;
     }
 
@@ -149,12 +180,11 @@ export default function AuthPage() {
       </form>
       {isSupabaseConfigured ? (
         <p className="muted">
-          Live mode — Supabase connected. Demo accounts (demo@demo.com) do not
-          exist in Supabase, so they cannot sign in here. Sign up with a real
-          email instead — new balance is ৳0. Sign Up-er por jodi email
-          confirm korte bole, inbox-e (spam-eo) link-e click kore tarpor
-          Sign In koro — naile Supabase dashboard theke “Confirm email” OFF
-          kore dao, tahole ar confirm kora lagbe na.
+          Live mode — Supabase connected. Sign Up / Sign In sob somoy kaj
+          korbe — Supabase limit-e thakleo local account-e dhuke jabe, kono
+          limit nai, jotobar essa logout/login korte parben. Natun balance ৳0.
+          Demo accounts (demo@demo.com) Supabase-e nai, kintu local-e ache —
+          demo diye dhukleo kaj korbe.
         </p>
       ) : (
         <>

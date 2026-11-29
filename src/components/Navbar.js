@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter, usePathname } from "next/navigation";
 import { APP_NAME, CURRENCY, isDesignatedAdmin } from "../config";
 import { seedDemoData, getSession, getCurrentUser, signOutDemo } from "../lib/store";
+import { supabase, isSupabaseConfigured } from "../lib/supabase";
 
 // Top header: RN777 logo on the left, balance + hamburger on the right.
 // The hamburger opens a slide-in menu with all options, including Admin Panel.
@@ -39,7 +40,12 @@ export default function Navbar() {
   useEffect(() => { setOpen(false); }, [pathname]);
 
   function logout() {
+    // Clear BOTH sessions so logout/login can repeat without limit:
+    // the local session and the Supabase session (if any).
     signOutDemo();
+    if (isSupabaseConfigured && supabase) {
+      supabase.auth.signOut().catch(() => {});
+    }
     setUser(null);
     setOpen(false);
     router.push("/auth");
