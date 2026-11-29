@@ -42,10 +42,10 @@ export const GAME_CONFIG = {
 };
 
 // DESIGNATED ADMIN — only this ONE email can open the Admin Panel.
-// Change this to your own email when you go live. Nobody signed in with
+// This is the owner's email. Nobody signed in with
 // any other email can enter /admin, and the Admin Panel link in the
 // hamburger menu is hidden from everyone else too.
-export const ADMIN_EMAIL = "admin@demo.com";
+export const ADMIN_EMAIL = "gamec7145@gmail.com";
 
 // True only for the designated admin email (case-insensitive).
 export function isDesignatedAdmin(email) {

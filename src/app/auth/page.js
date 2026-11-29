@@ -3,7 +3,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { signUpDemo, signInDemo } from "../../lib/store";
 import { supabase, isSupabaseConfigured } from "../../lib/supabase";
-import { DEMO_USER, DEMO_ADMIN } from "../../config";
+import { DEMO_USER, ADMIN_EMAIL } from "../../config";
 
 // Sign Up / Sign In.
 // Supabase mode: uses Supabase Auth when env vars are set.
@@ -62,9 +62,17 @@ export default function AuthPage() {
   }
 
   function fillDemo(which) {
-    const d = which === "admin" ? DEMO_ADMIN : DEMO_USER;
-    setEmail(d.email);
-    setPassword(d.password);
+    if (which === "admin") {
+      // Admin: fill the designated admin email only. There is no preset
+      // password — sign up once with this email and a password you choose,
+      // then sign in with it. That account is the admin.
+      setEmail(ADMIN_EMAIL);
+      setPassword("");
+      setMode("signup");
+      return;
+    }
+    setEmail(DEMO_USER.email);
+    setPassword(DEMO_USER.password);
     setMode("signin");
   }
 
@@ -106,8 +114,9 @@ export default function AuthPage() {
         Fill demo player ({DEMO_USER.email})
       </button>
       <button className="btn btn-secondary" onClick={() => fillDemo("admin")}>
-        Fill demo admin ({DEMO_ADMIN.email})
+        Fill admin email ({ADMIN_EMAIL})
       </button>
+      <p className="muted">Admin: sign up once with {ADMIN_EMAIL} and a password you choose — that account is the admin. Afterwards, sign in with it.</p>
     </div>
   );
 }
