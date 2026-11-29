@@ -1,15 +1,17 @@
 "use client";
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { CURRENCY, DEMO_ADMIN } from "../../config";
+import { CURRENCY, isDesignatedAdmin } from "../../config";
 import {
   seedDemoData, getSession, getCurrentUser, signInDemo,
   getDeposits, getWithdrawals, getGameHistory, getAllUsers,
   searchUsers, adjustBalance, setDepositStatus, setWithdrawalStatus,
 } from "../../lib/store";
 
-// Admin Panel (/admin)
-// Demo Mode: sign in as admin@demo.com / admin123.
+// Admin Panel (/admin) — ONLY the designated admin email (ADMIN_EMAIL
+// in src/config.js) can enter. Any other account is refused, even if
+// it somehow has an admin flag.
+// Demo Mode: sign in as the designated admin email / its password.
 // - See all pending Add Money + Withdraw requests, Approve / Reject.
 //   Approving a deposit credits the user's wallet; rejecting a
 //   withdrawal refunds the held amount.
@@ -44,7 +46,7 @@ export default function AdminPage() {
     const s = getSession();
     setSession(s);
     setLoaded(true);
-    if (s?.isAdmin) refreshAll();
+    if (s && isDesignatedAdmin(s.email)) refreshAll();
   }, []);
 
   function login(e) {
@@ -53,7 +55,7 @@ export default function AdminPage() {
     const res = signInDemo({ email, password });
     if (res.error) { setErr(res.error); return; }
     const u = getCurrentUser();
-    if (!u?.isAdmin) { setErr("This account is not an admin."); return; }
+    if (!u || !isDesignatedAdmin(u.email)) { setErr("Access denied — only the designated admin email can open this panel."); return; }
     setSession({ id: u.id, email: u.email, isAdmin: true });
     refreshAll();
   }
@@ -102,22 +104,20 @@ export default function AdminPage() {
 
   if (!loaded) return <p>Loading…</p>;
 
-  if (!session?.isAdmin) {
+  if (!session || !isDesignatedAdmin(session.email)) {
     return (
       <div className="card">
         <h1>Admin Panel</h1>
-        <p className="muted">Sign in with the admin account to manage deposits, withdrawals and users.</p>
+        <p className="muted">Only the designated admin email can open this panel. Sign in with that account to manage deposits, withdrawals and users.</p>
         <form onSubmit={login}>
           <label>Admin email</label>
-          <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder={DEMO_ADMIN.email} />
+          <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Admin email" />
           <label>Password</label>
-          <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="admin123" />
+          <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Your password" />
           {err && <p className="lose">{err}</p>}
           <button className="btn" type="submit">Admin Sign In</button>
         </form>
         <p className="muted">
-          Demo admin: {DEMO_ADMIN.email} / {DEMO_ADMIN.password}
-          <br />
           Not an admin? <Link href="/account">Go to your account</Link>
         </p>
       </div>

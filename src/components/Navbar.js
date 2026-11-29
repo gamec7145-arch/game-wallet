@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter, usePathname } from "next/navigation";
-import { APP_NAME, CURRENCY } from "../config";
+import { APP_NAME, CURRENCY, isDesignatedAdmin } from "../config";
 import { seedDemoData, getSession, getCurrentUser, signOutDemo } from "../lib/store";
 
 // Top header: RN777 logo on the left, balance + hamburger on the right.
@@ -85,7 +85,7 @@ export default function Navbar() {
           </div>
         )}
         <nav className="drawer-links">
-          {MENU_LINKS.map((l) => (
+          {MENU_LINKS.filter((l) => l.href !== "/admin" || (user && isDesignatedAdmin(user.email))).map((l) => (
             <Link key={l.href} href={l.href} className={`drawer-link ${pathname === l.href ? "active" : ""}`}>
               <span className="drawer-link-label">{l.label}</span>
               <span className="muted">{l.desc}</span>

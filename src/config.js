@@ -41,5 +41,16 @@ export const GAME_CONFIG = {
   wheel: { segments: [0, 0.5, 1, 2, 5, 10, 2, 0.5] }, // wheel multipliers
 };
 
+// DESIGNATED ADMIN — only this ONE email can open the Admin Panel.
+// Change this to your own email when you go live. Nobody signed in with
+// any other email can enter /admin, and the Admin Panel link in the
+// hamburger menu is hidden from everyone else too.
+export const ADMIN_EMAIL = "admin@demo.com";
+
+// True only for the designated admin email (case-insensitive).
+export function isDesignatedAdmin(email) {
+  return (email || "").trim().toLowerCase() === ADMIN_EMAIL.toLowerCase();
+}
+
 export const APP_NAME = "RN777";
 export const CURRENCY = "৳";
