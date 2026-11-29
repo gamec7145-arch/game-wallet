@@ -42,8 +42,11 @@ export default function AuthPage() {
         await supabase.from("profiles").upsert({ email, phone, balance: 0 });
         signUpDemo({ email, phone, password });
       } else {
-        signInDemo({ email, password }) ||
-          signUpDemo({ email, phone: phone || "", password });
+        // Keep a matching local profile so the wallet works the same.
+        // (signInDemo returns {error} on miss, which is truthy — so
+        // check .error explicitly instead of using ||.)
+        const local = signInDemo({ email, password });
+        if (local.error) signUpDemo({ email, phone: phone || "", password });
       }
       setMsg("Signed in with Supabase. Redirecting…");
       router.push("/account");
@@ -109,10 +112,20 @@ export default function AuthPage() {
           {mode === "signup" ? "Create Account" : "Sign In"}
         </button>
       </form>
-      <p className="muted">Try the demo accounts:</p>
-      <button className="btn btn-secondary" onClick={() => fillDemo("user")}>
-        Fill demo player ({DEMO_USER.email})
-      </button>
+      {isSupabaseConfigured ? (
+        <p className="muted">
+          Live mode — Supabase connected. Demo accounts (demo@demo.com) do not
+          exist in Supabase, so they cannot sign in here. Sign up with a real
+          email instead — new balance is ৳0.
+        </p>
+      ) : (
+        <>
+          <p className="muted">Try the demo accounts:</p>
+          <button className="btn btn-secondary" onClick={() => fillDemo("user")}>
+            Fill demo player ({DEMO_USER.email})
+          </button>
+        </>
+      )}
       <button className="btn btn-secondary" onClick={() => fillDemo("admin")}>
         Fill admin email ({ADMIN_EMAIL})
       </button>
