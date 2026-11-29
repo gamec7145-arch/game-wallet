@@ -142,3 +142,26 @@ th, td { border-bottom: 1px solid #1e293b; padding: 8px 4px; text-align: left; }
 .btn-glow { animation: glowPulse 1.6s ease-in-out infinite; }
 .fade-up { animation: slideUp .4s ease-out; }
 .color-cycle { animation: multPulse .18s ease-in-out infinite; }
+
+/* ============ Aviator (Fly) — plane flying across the sky ============ */
+.aviator-sky { position: relative; height: 240px; background: linear-gradient(180deg, #38bdf8 0%, #7dd3fc 45%, #bae6fd 75%, #e0f2fe 100%); border-radius: 12px; overflow: hidden; margin-bottom: 12px; border: 1px solid #1e293b; }
+.aviator-sun { position: absolute; top: 12px; right: 16px; font-size: 34px; }
+.aviator-cloud { position: absolute; font-size: 26px; opacity: .9; animation: cloudDrift 10s linear infinite; }
+@keyframes cloudDrift { from { left: 105%; } to { left: -15%; } }
+.aviator-trail { position: absolute; inset: 0; width: 100%; height: 100%; }
+.aviator-plane { position: absolute; font-size: 46px; line-height: 1; transition: left .12s linear, bottom .12s linear; filter: drop-shadow(0 4px 6px rgba(0,0,0,.35)); z-index: 2; }
+.aviator-plane-flying { animation: planeBob .45s ease-in-out infinite; }
+@keyframes planeBob { 0%, 100% { transform: translateY(0) rotate(-6deg); } 50% { transform: translateY(-6px) rotate(-2deg); } }
+.aviator-plane-crashed { animation: planeCrash .6s ease-in; }
+@keyframes planeCrash { 0% { transform: translateY(0) scale(1); opacity: 1; } 100% { transform: translateY(70px) scale(.6) rotate(40deg); opacity: .9; } }
+.aviator-runway { position: absolute; left: 0; right: 0; bottom: 0; height: 10px; background: repeating-linear-gradient(90deg, #334155 0 18px, #e5e7eb 18px 24px); opacity: .8; }
+.aviator-mult { font-size: 34px; }
+
+/* ============ Slot machine (Spin) — real scrolling reels ============ */
+.slot-machine { background: linear-gradient(180deg, #7c2d12, #111c33 60%); }
+.slot-reels { display: flex; gap: 10px; justify-content: center; margin-bottom: 16px; }
+.slot-reel { width: 84px; height: 72px; overflow: hidden; background: #f8fafc; border-radius: 10px; border: 3px solid #ca8a04; box-shadow: inset 0 0 12px rgba(0,0,0,.35); }
+.slot-strip { transition-property: transform; transition-timing-function: cubic-bezier(.12, .8, .2, 1); }
+.slot-symbol { height: 72px; display: flex; align-items: center; justify-content: center; font-size: 44px; }
+.btn-spin { font-size: 20px; padding: 12px 34px; background: linear-gradient(180deg, #dc2626, #991b1b); }
+.btn-spin:hover { background: linear-gradient(180deg, #ef4444, #b91c1c); }

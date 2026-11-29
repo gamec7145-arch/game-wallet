@@ -5,14 +5,17 @@ import BetBox from "../../../components/BetBox";
 import { useGame } from "../../../components/useGame";
 import { GAME_CONFIG, CURRENCY } from "../../../config";
 
-// Fly (crash game): a rocket flies and the multiplier rises.
-// Cash out before it crashes to win bet x multiplier.
-// If it crashes first, you lose the bet.
+// Fly (crash / Aviator style): a plane takes off and flies across the sky
+// from bottom-left to top-right, drawing the multiplier curve behind it.
+// The multiplier rises as the plane climbs. Cash out before it crashes —
+// if it crashes first, the plane falls and you lose the bet.
 export default function FlyPage() {
   const { user, balance, loaded, placeBet, settle } = useGame();
   const [bet, setBet] = useState("50");
   const [mult, setMult] = useState(1);
   const [flying, setFlying] = useState(false);
+  const [crashed, setCrashed] = useState(false);
+  const [trail, setTrail] = useState([]);
   const [result, setResult] = useState("");
   const [win, setWin] = useState(null);
   const crashRef = useRef(0);
@@ -22,19 +25,27 @@ export default function FlyPage() {
 
   useEffect(() => () => clearInterval(window.__flyTimer), []);
 
+  // Plane position from the multiplier: bottom-left -> top-right curve.
+  const px = Math.min(88, (mult - 1) * 14); // % from left
+  const py = Math.min(72, Math.pow(mult - 1, 1.4) * 9); // % from bottom
+
   function start() {
     const amt = Number(bet);
     const placed = placeBet(amt);
     if (!placed.ok) { setResult(placed.error); setWin(false); return; }
     betRef.current = amt; settledRef.current = false;
     crashRef.current = GAME_CONFIG.fly.minCrash + Math.random() * (GAME_CONFIG.fly.maxCrash - GAME_CONFIG.fly.minCrash);
-    multRef.current = 1; setMult(1); setResult("Flying… cash out before it crashes!"); setWin(null); setFlying(true);
+    multRef.current = 1; setMult(1); setTrail([{ x: 4, y: 8 }]);
+    setResult("Plane took off! Cash out before it crashes!"); setWin(null);
+    setFlying(true); setCrashed(false);
     window.__flyTimer = setInterval(() => {
       multRef.current = +(multRef.current + 0.05 + Math.random() * 0.12).toFixed(2);
-      setMult(multRef.current);
-      if (multRef.current >= crashRef.current) {
+      const m = multRef.current;
+      setMult(m);
+      setTrail((t) => [...t.slice(-60), { x: Math.min(96, 4 + (m - 1) * 14), y: Math.min(88, 8 + Math.pow(m - 1, 1.4) * 9) }]);
+      if (m >= crashRef.current) {
         clearInterval(window.__flyTimer);
-        setFlying(false);
+        setFlying(false); setCrashed(true);
         const text = `💥 Crashed at ${crashRef.current.toFixed(2)}x — you lost ${CURRENCY}${betRef.current}`;
         setResult(text); setWin(false);
         if (!settledRef.current) { settledRef.current = true; settle({ game: "Fly", bet: betRef.current, winAmount: 0, result: text }); }
@@ -58,24 +69,31 @@ export default function FlyPage() {
   return (
     <div>
       <div className="card">
-        <h1>🚀 Fly</h1>
-        <p className="muted">Multiplier rises from 1.00x. Crash point is random between {GAME_CONFIG.fly.minCrash}x and {GAME_CONFIG.fly.maxCrash}x. Cash out in time!</p>
+        <h1>✈️ Fly — Aviator</h1>
+        <p className="muted">The plane flies and the multiplier rises from 1.00x. Crash point is random between {GAME_CONFIG.fly.minCrash}x and {GAME_CONFIG.fly.maxCrash}x. Cash out before it crashes!</p>
       </div>
       <BetBox bet={bet} setBet={setBet} balance={balance} disabled={flying} />
       <div className="card" style={{ textAlign: "center" }}>
-        <div className="rocket-stage">
-          <span className="rocket-cloud" style={{ left: "12%", top: "18%" }}>☁️</span>
-          <span className="rocket-cloud" style={{ left: "72%", top: "32%", animationDelay: ".8s" }}>☁️</span>
-          <span className="rocket-cloud" style={{ left: "40%", top: "8%", animationDelay: "1.4s" }}>⭐</span>
-          {flying && <div className="rocket-trail" style={{ height: `${Math.min(120, mult * 12)}px` }} />}
+        <div className="aviator-sky">
+          <span className="aviator-sun">☀️</span>
+          <span className="aviator-cloud" style={{ top: "14%", animationDuration: "9s" }}>☁️</span>
+          <span className="aviator-cloud" style={{ top: "38%", animationDuration: "13s", animationDelay: "-4s" }}>☁️</span>
+          <span className="aviator-cloud" style={{ top: "62%", animationDuration: "11s", animationDelay: "-7s" }}>☁️</span>
+          <svg className="aviator-trail" viewBox="0 0 100 100" preserveAspectRatio="none">
+            <polyline
+              points={trail.map((p) => `${p.x},${100 - p.y}`).join(" ")}
+              fill="none" stroke="#f59e0b" strokeWidth="1.2" strokeLinejoin="round"
+            />
+          </svg>
           <div
-            className={`rocket ${flying ? "rocket-flying" : ""} ${!flying && win === false && mult > 1 ? "rocket-crashed" : ""}`}
-            style={{ bottom: `${12 + Math.min(96, (mult - 1) * 22)}px` }}
+            className={`aviator-plane ${flying ? "aviator-plane-flying" : ""} ${crashed ? "aviator-plane-crashed" : ""}`}
+            style={crashed ? { left: `${px}%`, bottom: "4%" } : { left: `${px}%`, bottom: `${py}%` }}
           >
-            {flying ? "🚀" : win === false && mult > 1 ? "💥" : "🛬"}
+            {crashed ? "💥" : "✈️"}
           </div>
+          <div className="aviator-runway">🛫</div>
         </div>
-        <div className={`balance ${flying ? "mult-big" : ""}`}>{mult.toFixed(2)}x</div>
+        <div className={`balance aviator-mult ${flying ? "mult-big" : ""} ${win === true ? "win" : ""}`}>{mult.toFixed(2)}x</div>
         {!flying ? (
           <button className="btn btn-glow" onClick={start}>FLY ✈️</button>
         ) : (
