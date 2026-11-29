@@ -10,7 +10,10 @@
 // second a user submits, even with the site closed) needs a push server
 // + VAPID keys — that is the next step if the user wants it. What is
 // built here: toggle + permission + instant in-browser alerts + inbox,
-// plus polling on Account (bonus / deposit approved) and Admin (new request).
+// plus polling on Account (balance added / deposit approved) and Admin (new request).
+// NOTE: there is NO signup bonus in RN777 — every new account starts at 0.
+// "notifyBonus" below only fires when balance is added by admin or by an
+// approved deposit, so its title must not say "Bonus" either.
 const PREF_KEY = "rn777_notifications";
 const INBOX_KEY = "rn777_notif_inbox";
 
@@ -84,7 +87,7 @@ export async function sendNotification(title, body, url) {
 
 // Convenience events used around the app.
 export const notifyBonus = (amount) =>
-  sendNotification("RN777 Bonus!", `৳${amount} added to your balance.`, "/account");
+  sendNotification("Balance add hoise", `৳${amount} added to your balance.`, "/account");
 export const notifyDepositApproved = (amount) =>
   sendNotification("Add Money approved", `৳${amount} added to your balance.`, "/account");
 export const notifyWithdrawalApproved = (amount) =>

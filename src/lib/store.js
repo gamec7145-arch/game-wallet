@@ -35,18 +35,21 @@ function uid() {
 export function seedDemoData() {
   if (typeof window === "undefined") return;
   const existing = read(KEYS.users, null);
-  // Migration: signup bonus removed (2026-11-30) — new balance is 0.
-  // If the old demo player still sits at exactly 500 and never played /
-  // never deposited, reset it to 0 so the old bonus does not linger.
+  // Cleanup (2026-11-30): the old 500 signup bonus is gone for good.
+  // No signup bonus exists any more — every new account starts at 0.
+  // Any existing user who never had an APPROVED deposit gets balance 0:
+  // their money could only have come from the old signup bonus (or
+  // winnings made from it). Users with an approved deposit keep their
+  // balance, because they paid real money for it.
   if (existing) {
-    const games = read(KEYS.games, []);
     const deposits = read(KEYS.deposits, []);
-    if (games.length === 0 && deposits.length === 0) {
-      const fixed = existing.map((u) =>
-        u.id === "demo-user" && u.balance === 500 ? { ...u, balance: 0 } : u
-      );
-      if (JSON.stringify(fixed) !== JSON.stringify(existing)) write(KEYS.users, fixed);
-    }
+    const paid = new Set(
+      deposits.filter((d) => d.status === "approved").map((d) => d.userId)
+    );
+    const fixed = existing.map((u) =>
+      !paid.has(u.id) && (u.balance || 0) !== 0 ? { ...u, balance: 0 } : u
+    );
+    if (JSON.stringify(fixed) !== JSON.stringify(existing)) write(KEYS.users, fixed);
     return;
   }
   if (!existing) {

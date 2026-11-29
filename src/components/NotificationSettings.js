@@ -29,11 +29,11 @@ export default function NotificationSettings({ compact } = {}) {
       }
       setNotifEnabled(true);
       setOn(true);
-      setMsg("Notifications ON — bonus ar admin request ashle phone-e notification ashbe.");
+      setMsg("Notifications ON — balance add hole ar admin request ashle phone-e notification ashbe.");
       if ("serviceWorker" in navigator) {
         try {
           const reg = await navigator.serviceWorker.ready;
-          await reg.showNotification("RN777 notifications ON", { body: "Bonus ba admin request ashle ekhane notification ashbe.", icon: "/icon-192.png" });
+          await reg.showNotification("RN777 notifications ON", { body: "Balance add ba admin request ashle ekhane notification ashbe.", icon: "/icon-192.png" });
         } catch {}
       }
     } else {
@@ -51,7 +51,7 @@ export default function NotificationSettings({ compact } = {}) {
         <div>
           <strong>Notifications {on ? "ON" : "OFF"}</strong>
           <p className="muted" style={{ margin: "4px 0 0" }}>
-            Bonus pele, Add Money / Withdraw approve hole, ar admin panel-e notun request ashle shathe shathe notification ashbe.
+            Balance add hole, Add Money / Withdraw approve hole, ar admin panel-e notun request ashle shathe shathe notification ashbe.
           </p>
           {perm === "denied" && <p className="lose" style={{ margin: "4px 0 0" }}>Browser-e notification block kora — site settings theke Allow korte hobe.</p>}
           {perm === "unsupported" && <p className="muted" style={{ margin: "4px 0 0" }}>Ei browser-e notification support kore na — inbox-e tao dekhte parben.</p>}

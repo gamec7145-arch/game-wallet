@@ -50,7 +50,7 @@ export default function AppInstall() {
           <span className="app-install-pill">RN777 APP</span>
           <h2>মোবাইল অ্যাপ<br />এখনি ডাউনলোড করো<br />আমাদের এন্ড্রয়েড অ্যাপ</h2>
           <p className="muted">
-            Install korle RN777 apnar phone-er home screen-e chole ashbe — app-er moto khulbe, ar bonus / request-er notification paben.
+            Install korle RN777 apnar phone-er home screen-e chole ashbe — app-er moto khulbe, ar balance / request-er notification paben.
           </p>
           <button type="button" className="btn btn-gold app-install-btn" onClick={installNow}>
             {installed ? "Installed — Home Screen-e Dekhun" : "Install Now"}

@@ -37,7 +37,7 @@ export default function AccountPage() {
       getDeposits(u.id).forEach((d) => { prevDepRef.current[d.id] = d.status; });
     }
     // Poll while the page is open: if admin adds money / approves a
-    // deposit (bonus), notify instantly (if Notifications are ON).
+    // balance added by admin / approved deposit — notify instantly (if Notifications are ON). There is no signup bonus.
     const t = setInterval(() => {
       const cur = getCurrentUser();
       if (!cur) return;
