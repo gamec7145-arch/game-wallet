@@ -1,43 +1,101 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import BetBox from "../../../components/BetBox";
 import { useGame } from "../../../components/useGame";
 import { GAME_CONFIG, CURRENCY } from "../../../config";
 
-// Fly (crash / Aviator style): a plane takes off and flies across the sky
-// from bottom-left to top-right, drawing the multiplier curve behind it.
-// The multiplier rises as the plane climbs. Cash out before it crashes —
-// if it crashes first, the plane falls and you lose the bet.
+// Fly — Aviator style, like the screenshot: dark stage, red plane flying
+// along a red curve, giant multiplier in the middle, history strip on top,
+// FUN MODE banner, players online, and TWO bet panels (Bet 1 + Bet 2)
+// each with - / + amount, quick amounts and a big green Bet / Cash Out button.
+const QUICK = [100, 200, 500, 10000];
+const FAKE_NAMES = ["Rahim", "Karim", "Sakib", "Tanvir", "Arif", "Nusrat", "Rafi", "Mim", "Hasan", "Riya"];
+
+function fakeBets() {
+  return Array.from({ length: 5 }, (_, i) => ({
+    name: FAKE_NAMES[Math.floor(Math.random() * FAKE_NAMES.length)],
+    amount: [10, 20, 50, 100, 200][Math.floor(Math.random() * 5)],
+    mult: (1 + Math.random() * 4).toFixed(2),
+  }));
+}
+
+function BetPanel({ index, amount, setAmount, flying, placed, cashedOut, winAmount, onBet, onCashOut, disabled }) {
+  return (
+    <div className="aviator-panel">
+      <div className="aviator-panel-tabs">
+        <span className="aviator-tab active">Bet</span>
+        <span className="aviator-tab">Auto</span>
+      </div>
+      <div className="aviator-amount-row">
+        <button type="button" className="aviator-step" disabled={disabled} onClick={() => setAmount(String(Math.max(10, Number(amount) - 10)))}>−</button>
+        <span className="aviator-amount">{Number(amount).toFixed(2)}</span>
+        <button type="button" className="aviator-step" disabled={disabled} onClick={() => setAmount(String(Number(amount) + 10))}>+</button>
+        {!placed ? (
+          <button type="button" className="aviator-bet-btn" disabled={disabled || flying} onClick={onBet}>
+            Bet<br /><span>{Number(amount).toFixed(2)} BDT</span>
+          </button>
+        ) : (
+          <button type="button" className="aviator-bet-btn aviator-cashout-btn" disabled={cashedOut} onClick={onCashOut}>
+            {cashedOut ? `Won ${CURRENCY}${winAmount}` : "Cash Out"}
+          </button>
+        )}
+      </div>
+      <div className="aviator-quick">
+        {QUICK.map((q) => (
+          <button key={q} type="button" disabled={disabled || placed} onClick={() => setAmount(String(q))}>{q.toLocaleString()}</button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 export default function FlyPage() {
   const { user, balance, loaded, placeBet, settle } = useGame();
-  const [bet, setBet] = useState("50");
+  const [amounts, setAmounts] = useState(["10", "10"]);
+  const [panels, setPanels] = useState([
+    { placed: false, cashedOut: false, winAmount: 0 },
+    { placed: false, cashedOut: false, winAmount: 0 },
+  ]);
   const [mult, setMult] = useState(1);
   const [flying, setFlying] = useState(false);
   const [crashed, setCrashed] = useState(false);
   const [trail, setTrail] = useState([]);
+  const [history, setHistory] = useState([1.24, 2.77, 1.63, 1.05, 1.0, 1.8, 3.8]);
+  const [liveBets, setLiveBets] = useState(fakeBets);
+  const [players] = useState(122);
   const [result, setResult] = useState("");
   const [win, setWin] = useState(null);
   const crashRef = useRef(0);
   const multRef = useRef(1);
-  const betRef = useRef(0);
-  const settledRef = useRef(false);
+  const settledRef = useRef([false, false]);
 
   useEffect(() => () => clearInterval(window.__flyTimer), []);
+  useEffect(() => {
+    const t = setInterval(() => setLiveBets(fakeBets()), 5000);
+    return () => clearInterval(t);
+  }, []);
 
-  // Plane position from the multiplier: bottom-left -> top-right curve.
-  const px = Math.min(88, (mult - 1) * 14); // % from left
-  const py = Math.min(72, Math.pow(mult - 1, 1.4) * 9); // % from bottom
+  const px = Math.min(88, (mult - 1) * 14);
+  const py = Math.min(72, Math.pow(mult - 1, 1.4) * 9);
 
-  function start() {
-    const amt = Number(bet);
+  function setAmount(i, v) {
+    setAmounts((a) => a.map((x, j) => (j === i ? v : x)));
+  }
+
+  function placePanel(i) {
+    const amt = Number(amounts[i]);
     const placed = placeBet(amt);
     if (!placed.ok) { setResult(placed.error); setWin(false); return; }
-    betRef.current = amt; settledRef.current = false;
+    setPanels((p) => p.map((x, j) => (j === i ? { ...x, placed: true, cashedOut: false, winAmount: 0 } : x)));
+    if (!flying && !panels.some((x, j) => j !== i && x.placed)) startFlight();
+  }
+
+  function startFlight() {
     crashRef.current = GAME_CONFIG.fly.minCrash + Math.random() * (GAME_CONFIG.fly.maxCrash - GAME_CONFIG.fly.minCrash);
     multRef.current = 1; setMult(1); setTrail([{ x: 4, y: 8 }]);
     setResult("Plane took off! Cash out before it crashes!"); setWin(null);
     setFlying(true); setCrashed(false);
+    settledRef.current = [false, false];
     window.__flyTimer = setInterval(() => {
       multRef.current = +(multRef.current + 0.05 + Math.random() * 0.12).toFixed(2);
       const m = multRef.current;
@@ -46,60 +104,77 @@ export default function FlyPage() {
       if (m >= crashRef.current) {
         clearInterval(window.__flyTimer);
         setFlying(false); setCrashed(true);
-        const text = `💥 Crashed at ${crashRef.current.toFixed(2)}x — you lost ${CURRENCY}${betRef.current}`;
-        setResult(text); setWin(false);
-        if (!settledRef.current) { settledRef.current = true; settle({ game: "Fly", bet: betRef.current, winAmount: 0, result: text }); }
+        setHistory((h) => [crashRef.current, ...h].slice(0, 12));
+        setPanels((p) => {
+          p.forEach((panel, i) => {
+            if (panel.placed && !panel.cashedOut && !settledRef.current[i]) {
+              settledRef.current[i] = true;
+              settle({ game: "Fly", bet: Number(amounts[i]), winAmount: 0, result: `Crashed at ${crashRef.current.toFixed(2)}x` });
+            }
+          });
+          return p.map((x) => ({ ...x, placed: false }));
+        });
+        setResult(`💥 FLEW AWAY at ${crashRef.current.toFixed(2)}x`);
+        setWin(false);
       }
     }, 120);
   }
 
-  function cashOut() {
-    if (!flying) return;
-    clearInterval(window.__flyTimer);
-    setFlying(false);
-    const winAmount = Math.floor(betRef.current * multRef.current);
-    const text = `✅ Cashed out at ${multRef.current.toFixed(2)}x — you won ${CURRENCY}${winAmount}`;
-    setResult(text); setWin(true);
-    if (!settledRef.current) { settledRef.current = true; settle({ game: "Fly", bet: betRef.current, winAmount, result: text }); }
+  function cashOutPanel(i) {
+    if (!flying || !panels[i].placed || panels[i].cashedOut) return;
+    const winAmount = Math.floor(Number(amounts[i]) * multRef.current);
+    settledRef.current[i] = true;
+    setPanels((p) => p.map((x, j) => (j === i ? { ...x, cashedOut: true, winAmount } : x)));
+    setResult(`✅ Cashed out at ${multRef.current.toFixed(2)}x — you won ${CURRENCY}${winAmount}`);
+    setWin(true);
+    settle({ game: "Fly", bet: Number(amounts[i]), winAmount, result: `Cashed out at ${multRef.current.toFixed(2)}x` });
   }
 
   if (!loaded) return <p>Loading…</p>;
-  if (!user) return <div className="card"><h1>🚀 Fly</h1><p>Please sign in first.</p><Link href="/auth" className="btn">Sign In</Link></div>;
+  if (!user) return <div className="card"><h1>✈️ Aviator</h1><p>Please sign in first.</p><Link href="/auth" className="btn">Sign In</Link></div>;
 
   return (
-    <div>
-      <div className="card">
-        <h1>✈️ Fly — Aviator</h1>
-        <p className="muted">The plane flies and the multiplier rises from 1.00x. Crash point is random between {GAME_CONFIG.fly.minCrash}x and {GAME_CONFIG.fly.maxCrash}x. Cash out before it crashes!</p>
+    <div className="aviator-page">
+      <div className="aviator-topbar">
+        <span className="aviator-logo">Aviator</span>
+        <span className="aviator-balance">{balance.toLocaleString()}.00 BDT</span>
       </div>
-      <BetBox bet={bet} setBet={setBet} balance={balance} disabled={flying} />
-      <div className="card" style={{ textAlign: "center" }}>
-        <div className="aviator-sky">
-          <span className="aviator-sun">☀️</span>
-          <span className="aviator-cloud" style={{ top: "14%", animationDuration: "9s" }}>☁️</span>
-          <span className="aviator-cloud" style={{ top: "38%", animationDuration: "13s", animationDelay: "-4s" }}>☁️</span>
-          <span className="aviator-cloud" style={{ top: "62%", animationDuration: "11s", animationDelay: "-7s" }}>☁️</span>
-          <svg className="aviator-trail" viewBox="0 0 100 100" preserveAspectRatio="none">
-            <polyline
-              points={trail.map((p) => `${p.x},${100 - p.y}`).join(" ")}
-              fill="none" stroke="#f59e0b" strokeWidth="1.2" strokeLinejoin="round"
-            />
-          </svg>
-          <div
-            className={`aviator-plane ${flying ? "aviator-plane-flying" : ""} ${crashed ? "aviator-plane-crashed" : ""}`}
-            style={crashed ? { left: `${px}%`, bottom: "4%" } : { left: `${px}%`, bottom: `${py}%` }}
-          >
-            {crashed ? "💥" : "✈️"}
-          </div>
-          <div className="aviator-runway">🛫</div>
+
+      <div className="aviator-history">
+        {history.map((h, i) => (
+          <span key={i} className={h >= 2 ? "hist-big" : h >= 1.5 ? "hist-mid" : "hist-small"}>{h.toFixed(2)}x</span>
+        ))}
+      </div>
+
+      <div className="aviator-funmode">FUN MODE</div>
+
+      <div className="aviator-stage">
+        <svg className="aviator-trail" viewBox="0 0 100 100" preserveAspectRatio="none">
+          <polyline points={trail.map((p) => `${p.x},${100 - p.y}`).join(" ")} fill="none" stroke="#e11d48" strokeWidth="1.6" strokeLinejoin="round" />
+        </svg>
+        <div className="aviator-mult-big" style={{ color: crashed ? "#ef4444" : "#fff" }}>
+          {crashed ? `FLEW AWAY` : `${mult.toFixed(2)}x`}
         </div>
-        <div className={`balance aviator-mult ${flying ? "mult-big" : ""} ${win === true ? "win" : ""}`}>{mult.toFixed(2)}x</div>
-        {!flying ? (
-          <button className="btn btn-glow" onClick={start}>FLY ✈️</button>
-        ) : (
-          <button className="btn btn-gold" onClick={cashOut}>CASH OUT ({CURRENCY}{Math.floor(Number(bet) * mult)})</button>
-        )}
-        {result && <p className={`result ${win === true ? "win result-win" : win === false ? "lose" : ""}`}>{result}</p>}
+        <div
+          className={`aviator-plane ${flying ? "aviator-plane-flying" : ""} ${crashed ? "aviator-plane-crashed" : ""}`}
+          style={crashed ? { left: `${px}%`, bottom: "4%" } : { left: `${px}%`, bottom: `${py}%` }}
+        >
+          {crashed ? "💥" : "✈️"}
+        </div>
+        <div className="aviator-players">✈️ {players} playing</div>
+      </div>
+
+      <BetPanel index={0} amount={amounts[0]} setAmount={(v) => setAmount(0, v)} flying={flying} placed={panels[0].placed} cashedOut={panels[0].cashedOut} winAmount={panels[0].winAmount} onBet={() => placePanel(0)} onCashOut={() => cashOutPanel(0)} disabled={false} />
+      <BetPanel index={1} amount={amounts[1]} setAmount={(v) => setAmount(1, v)} flying={flying} placed={panels[1].placed} cashedOut={panels[1].cashedOut} winAmount={panels[1].winAmount} onBet={() => placePanel(1)} onCashOut={() => cashOutPanel(1)} disabled={false} />
+
+      {result && <p className={`result ${win === true ? "win result-win" : win === false ? "lose" : ""}`}>{result}</p>}
+
+      <div className="card aviator-bets">
+        <div className="aviator-bets-tabs"><span className="active">All Bets</span><span>Previous</span><span>Top</span></div>
+        <div className="muted">{liveBets.length * 41} Bets · Total win {CURRENCY}0.00</div>
+        {liveBets.map((b, i) => (
+          <div key={i} className="aviator-bet-row"><span>👤 {b.name}</span><span>{CURRENCY}{b.amount}</span><span className="win">@{b.mult}x</span></div>
+        ))}
       </div>
       <Link href="/games">← All games</Link>
     </div>

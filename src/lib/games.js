@@ -62,4 +62,16 @@ export const GAMES = [
     how: "Pick Rock, Paper or Scissors and beat the computer.",
     maxWin: "2x", minBet: 10, players: "6.8k playing", badge: "", color: "#14b8a6",
   },
+  {
+    slug: "ludo", name: "Ludo", icon: "🏁", tagline: "2-player — winner takes the pot",
+    desc: "Race your tokens home. Capture rivals, roll a 6 for an extra turn.",
+    how: "Stake, roll the dice, move your tokens home first.",
+    maxWin: "2x pot", minBet: 10, players: "15.2k playing", badge: "NEW", color: "#dc2626",
+  },
+  {
+    slug: "carrom", name: "Carrom", icon: "🎯", tagline: "2-player — winner takes the pot",
+    desc: "Flick the striker, pocket your coins, beat your rival.",
+    how: "Aim, set power, flick the striker into the pockets.",
+    maxWin: "2x pot", minBet: 10, players: "9.3k playing", badge: "NEW", color: "#92400e",
+  },
 ];
