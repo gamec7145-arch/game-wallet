@@ -172,10 +172,10 @@ export default function CarromPage() {
 
   function endMatch(w, you, bot) {
     winnerRef.current = w; setWinner(w);
-    if (w === "draw") { setMsg("🤝 Draw! Stake returned."); if (mode === "bot") settle({ game: "Carrom", bet: Number(stake), winAmount: Number(stake), result: "Draw — stake returned" }); return; }
+    if (w === "draw") { setMsg(" Draw! Stake returned."); if (mode === "bot") settle({ game: "Carrom", bet: Number(stake), winAmount: Number(stake), result: "Draw — stake returned" }); return; }
     const youWon = w === "you";
     const winAmount = mode === "bot" && youWon ? potRef.current : 0;
-    setMsg(youWon ? `🏆 YOU WIN the pot ${CURRENCY}${potRef.current}! (${you}–${bot})` : mode === "bot" ? `😞 Rival wins ${bot}–${you} — you lost your stake.` : `🏆 Rival wins ${bot}–${you} in the fun match!`);
+    setMsg(youWon ? `YOU WIN the pot ${CURRENCY}${potRef.current}! (${you}–${bot})` : mode === "bot" ? `Rival wins ${bot}–${you} — you lost your stake.` : `Rival wins ${bot}–${you} in the fun match!`);
     if (mode === "bot") settle({ game: "Carrom", bet: Number(stake), winAmount, result: youWon ? `Won the Carrom pot ${CURRENCY}${potRef.current}` : "Lost the Carrom match" });
   }
 
@@ -198,21 +198,21 @@ export default function CarromPage() {
   }
 
   if (!loaded) return <p>Loading…</p>;
-  if (!user) return <div className="card"><h1>🎯 Carrom</h1><p>Please sign in first.</p><Link href="/auth" className="btn">Sign In</Link></div>;
+  if (!user) return <div className="card"><h1> Carrom</h1><p>Please sign in first.</p><Link href="/auth" className="btn">Sign In</Link></div>;
   if (!started) return (
     <div>
-      <div className="card"><h1>🎯 Carrom — 2 Player</h1><p className="muted">You are ⚪ white, rival is ⚫ black. Pocket your coins, queen is +2, most points wins the pot.</p></div>
+      <div className="card"><h1> Carrom — 2 Player</h1><p className="muted">You are  white, rival is  black. Pocket your coins, queen is +2, most points wins the pot.</p></div>
       <StakeMatch stake={stake} setStake={setStake} mode={mode} setMode={setMode} onStart={startMatch} disabled={false} />
       {msg && <p className="result lose">{msg}</p>}
-      <Link href="/games">← All games</Link>
+      <Link href="/games"> All games</Link>
     </div>
   );
 
   return (
     <div>
       <div className="card">
-        <h1>🎯 Carrom — {mode === "bot" ? `Pot ${CURRENCY}${potRef.current}` : "Fun Match"}</h1>
-        <p className="muted">⚪ You: {score.you} pts · ⚫ Rival: {score.bot} pts · Shots: {shots}/30 · Balance: {CURRENCY}{balance}</p>
+        <h1> Carrom — {mode === "bot" ? `Pot ${CURRENCY}${potRef.current}` : "Fun Match"}</h1>
+        <p className="muted"> You: {score.you} pts ·  Rival: {score.bot} pts · Shots: {shots}/30 · Balance: {CURRENCY}{balance}</p>
         <div style={{ textAlign: "center" }}>
           <canvas ref={canvasRef} width={SIZE} height={SIZE} style={{ maxWidth: "100%", borderRadius: 12 }} />
         </div>
@@ -221,12 +221,12 @@ export default function CarromPage() {
         <label>Power: {power}%</label>
         <input type="range" min="10" max="100" value={power} disabled={moving || turn !== "you" || !!winner} onChange={(e) => setPower(Number(e.target.value))} />
         <button type="button" className="btn" disabled={moving || turn !== "you" || !!winner} onClick={flick}>
-          {turn === "you" ? "🎯 FLICK STRIKER" : "Rival's turn…"}
+          {turn === "you" ? " FLICK STRIKER" : "Rival's turn…"}
         </button>
         {msg && <p className="result">{msg}</p>}
         {winner && <button type="button" className="btn" onClick={() => setStarted(false)}>Play Again</button>}
       </div>
-      <Link href="/games">← All games</Link>
+      <Link href="/games"> All games</Link>
     </div>
   );
 }

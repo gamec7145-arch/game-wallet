@@ -5,16 +5,25 @@ import { useRouter, usePathname } from "next/navigation";
 import { APP_NAME, CURRENCY } from "../config";
 import { seedDemoData, getSession, getCurrentUser, signOutDemo } from "../lib/store";
 
-// Top header: logo on the left, balance + hamburger (☰) on the right.
+// Top header: RN777 logo on the left, balance + hamburger on the right.
 // The hamburger opens a slide-in menu with all options, including Admin Panel.
 const MENU_LINKS = [
-  { href: "/", label: "🏠 Home", desc: "Back to the home page" },
-  { href: "/games", label: "🎮 All Games", desc: "Play all 10 games" },
-  { href: "/account", label: "👤 My Account", desc: "Balance, history & profile" },
-  { href: "/add-money", label: "💰 Add Money", desc: "bKash / Nagad / Rocket + TrxID" },
-  { href: "/withdraw", label: "🏦 Withdraw", desc: "Minimum withdraw ৳250" },
-  { href: "/admin", label: "🛡️ Admin Panel", desc: "Approve deposits, add balance" },
+  { href: "/", label: "Home", desc: "Back to the home page" },
+  { href: "/games", label: "All Games", desc: "Play all 12 games" },
+  { href: "/account", label: "My Account", desc: "Balance, history & profile" },
+  { href: "/add-money", label: "Add Money", desc: "bKash / Nagad / Rocket + TrxID" },
+  { href: "/withdraw", label: "Withdraw", desc: "Minimum withdraw ৳250" },
+  { href: "/admin", label: "Admin Panel", desc: "Approve deposits, add balance" },
 ];
+
+function Logo() {
+  return (
+    <span className="rn-logo">
+      <span className="rn-logo-mark">R</span>
+      <span className="rn-logo-text">RN<span className="rn-logo-777">777</span></span>
+    </span>
+  );
+}
 
 export default function Navbar() {
   const router = useRouter();
@@ -27,7 +36,6 @@ export default function Navbar() {
     setUser(getCurrentUser());
   }, [pathname]);
 
-  // Close the drawer whenever the page changes.
   useEffect(() => { setOpen(false); }, [pathname]);
 
   function logout() {
@@ -39,10 +47,9 @@ export default function Navbar() {
 
   return (
     <>
-      <header className="header">
-        <Link href="/" className="brand">
-          <span className="brand-logo">🎮</span>
-          <span className="brand-name">{APP_NAME}</span>
+      <header className="header rn-header">
+        <Link href="/" className="brand" aria-label="RN777 home">
+          <Logo />
         </Link>
         <span className="spacer" />
         {user && (
@@ -52,17 +59,13 @@ export default function Navbar() {
         )}
         {user ? (
           <button className="hamburger" onClick={() => setOpen(true)} aria-label="Open menu">
-            <span />
-            <span />
-            <span />
+            <span /><span /><span />
           </button>
         ) : (
           <>
             <Link href="/auth" className="btn btn-sm header-cta">Sign In</Link>
             <button className="hamburger" onClick={() => setOpen(true)} aria-label="Open menu">
-              <span />
-              <span />
-              <span />
+              <span /><span /><span />
             </button>
           </>
         )}
@@ -72,8 +75,8 @@ export default function Navbar() {
 
       <aside className={`drawer ${open ? "drawer-open" : ""}`} aria-hidden={!open}>
         <div className="drawer-head">
-          <span className="brand"><span className="brand-logo">🎮</span> {APP_NAME}</span>
-          <button className="drawer-close" onClick={() => setOpen(false)} aria-label="Close menu">✕</button>
+          <span className="brand"><Logo /></span>
+          <button className="drawer-close" onClick={() => setOpen(false)} aria-label="Close menu"></button>
         </div>
         {user && (
           <div className="drawer-user">
@@ -101,7 +104,6 @@ export default function Navbar() {
   );
 }
 
-// Small helper used by pages: current session (demo mode).
 export function useSessionUser() {
   const [user, setUser] = useState(null);
   const [loaded, setLoaded] = useState(false);

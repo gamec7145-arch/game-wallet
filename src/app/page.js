@@ -2,13 +2,16 @@ import Link from "next/link";
 import { APP_NAME, CURRENCY, MIN_WITHDRAW, DEMO_USER, DEMO_ADMIN } from "../config";
 import { GAMES } from "../lib/games";
 import GameCard from "../components/GameCard";
+import Banner from "../components/Banner";
 
 export default function Home() {
   return (
     <div>
-      <div className="hero card">
-        <div className="hero-badge">🎮 10 Games · Instant Withdraw</div>
-        <h1>{APP_NAME}</h1>
+      <Banner />
+
+      <div className="hero card rn-hero">
+        <div className="hero-badge">12 Games · Instant Withdraw</div>
+        <h1>{APP_NAME} <span className="gold-text">— Play. Win. Withdraw.</span></h1>
         <p>
           Sign up, add money with bKash / Nagad / Rocket, play games with your
           balance, and withdraw your winnings. Minimum withdraw is{" "}
@@ -16,12 +19,12 @@ export default function Home() {
           {MIN_WITHDRAW}.
         </p>
         <div className="hero-actions">
-          <Link href="/auth" className="btn">Sign Up / Sign In</Link>
+          <Link href="/auth" className="btn btn-glow">Sign Up / Sign In</Link>
           <Link href="/games" className="btn btn-secondary">Play Games</Link>
           <Link href="/account" className="btn btn-secondary">My Account</Link>
         </div>
         <div className="hero-stats">
-          <span><strong>10</strong> Games</span>
+          <span><strong>12</strong> Games</span>
           <span><strong>৳{MIN_WITHDRAW}</strong> Min Withdraw</span>
           <span><strong>24/7</strong> Admin Support</span>
         </div>
@@ -42,8 +45,8 @@ export default function Home() {
       </div>
 
       <div className="section-head">
-        <h2>🔥 Popular Games ({GAMES.length})</h2>
-        <Link href="/games" className="muted">View all →</Link>
+        <h2>Popular Games ({GAMES.length})</h2>
+        <Link href="/games" className="muted">View all </Link>
       </div>
       <div className="grid grid-games">
         {GAMES.map((g, i) => (

@@ -5,7 +5,7 @@ export default function GamesPage() {
   return (
     <div>
       <div className="card">
-        <h1>🎮 All Games ({GAMES.length})</h1>
+        <h1>All Games ({GAMES.length})</h1>
         <p className="muted">
           Choose a game, choose your amount, play. The bet is deducted from
           your balance when you play, and winnings are added back to your

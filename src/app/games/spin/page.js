@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useGame } from "../../../components/useGame";
 import { GAME_CONFIG, CURRENCY } from "../../../config";
 
-const SYMBOLS = ["🍒", "🍋", "⭐", "💎", "7️⃣", "🔔"];
+const SYMBOLS = ["7", "BAR", "A", "K", "◆", "●"];
 
 // Spin — rich slot like the screenshot: multiplier banner on top,
 // 3x3 grid of symbols in a gold frame, big round SPIN button at the
@@ -21,7 +21,7 @@ export default function SpinPage() {
   const { user, balance, loaded, placeBet, settle } = useGame();
   const [bet, setBet] = useState("50");
   const [strips, setStrips] = useState([
-    ["🍒", "⭐", "🍋"], ["💎", "7️⃣", "🔔"], ["🍋", "🍒", "⭐"],
+    ["7", "BAR", "A"], ["◆", "●", "K"], ["A", "7", "BAR"],
   ]);
   const [pos, setPos] = useState(0);
   const [spinning, setSpinning] = useState(false);
@@ -45,9 +45,9 @@ export default function SpinPage() {
       let winAmount = 0; let text = "";
       const rowWin = (row) => (row[0] === row[1] && row[1] === row[2] ? 3 : row[0] === row[1] || row[1] === row[2] || row[0] === row[2] ? 2 : 0);
       const midWin = rowWin(mid);
-      if (midWin === 3) { winAmount = amt * GAME_CONFIG.spin.threeMatch; text = `🎉 JACKPOT! 3x ${mid[0]} on the middle line — you won ${CURRENCY}${winAmount}`; }
+      if (midWin === 3) { winAmount = amt * GAME_CONFIG.spin.threeMatch; text = `JACKPOT! 3x ${mid[0]} on the middle line — you won ${CURRENCY}${winAmount}`; }
       else if (midWin === 2) { winAmount = amt * GAME_CONFIG.spin.twoMatch; text = `2 matching on the middle line! You won ${CURRENCY}${winAmount}`; }
-      else if (rowWin(top) === 3 || rowWin(bot) === 3) { winAmount = amt * 5; text = `🎉 3 in a row on the top/bottom line! You won ${CURRENCY}${winAmount} (5x)`; }
+      else if (rowWin(top) === 3 || rowWin(bot) === 3) { winAmount = amt * 5; text = `3 in a row on the top/bottom line! You won ${CURRENCY}${winAmount} (5x)`; }
       else { text = "No match — you lost."; }
       setResult(text); setWin(winAmount > 0);
       settle({ game: "Spin", bet: amt, winAmount, result: text });
@@ -56,7 +56,7 @@ export default function SpinPage() {
   }
 
   if (!loaded) return <p>Loading…</p>;
-  if (!user) return <div className="card"><h1>🎰 Spin</h1><p>Please sign in first.</p><Link href="/auth" className="btn">Sign In</Link></div>;
+  if (!user) return <div className="card"><h1>Spin</h1><p>Please sign in first.</p><Link href="/auth" className="btn">Sign In</Link></div>;
 
   const durations = [0.9, 1.3, 1.7];
 
@@ -66,7 +66,7 @@ export default function SpinPage() {
         <span>×512</span><span className="slot-banner-big">×1024</span><span>×1</span><span>×2</span><span>×4</span>
       </div>
       <div className="card">
-        <h1>🎰 Spin — Slots</h1>
+        <h1>Spin — Slots</h1>
         <p className="muted">Middle line: 3 same = {GAME_CONFIG.spin.threeMatch}x · 2 same = {GAME_CONFIG.spin.twoMatch}x · Top/bottom line 3 same = 5x</p>
       </div>
       <div className="card slot-machine" style={{ textAlign: "center" }}>
@@ -94,7 +94,7 @@ export default function SpinPage() {
         ))}
         {result && <p className={`result ${win === true ? "win result-win" : win === false ? "lose" : ""}`}>{result}</p>}
       </div>
-      <Link href="/games">← All games</Link>
+      <Link href="/games"> All games</Link>
     </div>
   );
 }

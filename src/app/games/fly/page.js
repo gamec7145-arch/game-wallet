@@ -114,7 +114,7 @@ export default function FlyPage() {
           });
           return p.map((x) => ({ ...x, placed: false }));
         });
-        setResult(`💥 FLEW AWAY at ${crashRef.current.toFixed(2)}x`);
+        setResult(`FLEW AWAY at ${crashRef.current.toFixed(2)}x`);
         setWin(false);
       }
     }, 120);
@@ -125,13 +125,13 @@ export default function FlyPage() {
     const winAmount = Math.floor(Number(amounts[i]) * multRef.current);
     settledRef.current[i] = true;
     setPanels((p) => p.map((x, j) => (j === i ? { ...x, cashedOut: true, winAmount } : x)));
-    setResult(`✅ Cashed out at ${multRef.current.toFixed(2)}x — you won ${CURRENCY}${winAmount}`);
+    setResult(`Cashed out at ${multRef.current.toFixed(2)}x — you won ${CURRENCY}${winAmount}`);
     setWin(true);
     settle({ game: "Fly", bet: Number(amounts[i]), winAmount, result: `Cashed out at ${multRef.current.toFixed(2)}x` });
   }
 
   if (!loaded) return <p>Loading…</p>;
-  if (!user) return <div className="card"><h1>✈️ Aviator</h1><p>Please sign in first.</p><Link href="/auth" className="btn">Sign In</Link></div>;
+  if (!user) return <div className="card"><h1>Aviator</h1><p>Please sign in first.</p><Link href="/auth" className="btn">Sign In</Link></div>;
 
   return (
     <div className="aviator-page">
@@ -159,9 +159,9 @@ export default function FlyPage() {
           className={`aviator-plane ${flying ? "aviator-plane-flying" : ""} ${crashed ? "aviator-plane-crashed" : ""}`}
           style={crashed ? { left: `${px}%`, bottom: "4%" } : { left: `${px}%`, bottom: `${py}%` }}
         >
-          {crashed ? "💥" : "✈️"}
+          {crashed ? "X" : (<svg viewBox="0 0 64 32" width="44" height="22" aria-hidden="true"><path d="M2 18 L62 2 L44 30 L34 20 Z" fill="#e11d48" /></svg>)}
         </div>
-        <div className="aviator-players">✈️ {players} playing</div>
+        <div className="aviator-players">{players} playing</div>
       </div>
 
       <BetPanel index={0} amount={amounts[0]} setAmount={(v) => setAmount(0, v)} flying={flying} placed={panels[0].placed} cashedOut={panels[0].cashedOut} winAmount={panels[0].winAmount} onBet={() => placePanel(0)} onCashOut={() => cashOutPanel(0)} disabled={false} />
@@ -173,10 +173,10 @@ export default function FlyPage() {
         <div className="aviator-bets-tabs"><span className="active">All Bets</span><span>Previous</span><span>Top</span></div>
         <div className="muted">{liveBets.length * 41} Bets · Total win {CURRENCY}0.00</div>
         {liveBets.map((b, i) => (
-          <div key={i} className="aviator-bet-row"><span>👤 {b.name}</span><span>{CURRENCY}{b.amount}</span><span className="win">@{b.mult}x</span></div>
+          <div key={i} className="aviator-bet-row"><span>{b.name}</span><span>{CURRENCY}{b.amount}</span><span className="win">@{b.mult}x</span></div>
         ))}
       </div>
-      <Link href="/games">← All games</Link>
+      <Link href="/games"> All games</Link>
     </div>
   );
 }

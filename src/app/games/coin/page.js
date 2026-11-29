@@ -10,7 +10,7 @@ export default function CoinPage() {
   const { user, balance, loaded, placeBet, settle } = useGame();
   const [bet, setBet] = useState("50");
   const [pick, setPick] = useState("heads");
-  const [coin, setCoin] = useState("🪙");
+  const [coin, setCoin] = useState("RN777");
   const [flipping, setFlipping] = useState(false);
   const [result, setResult] = useState("");
   const [win, setWin] = useState(null);
@@ -21,12 +21,12 @@ export default function CoinPage() {
     if (!placed.ok) { setResult(placed.error); setWin(false); return; }
     setFlipping(true); setResult("Flipping…"); setWin(null);
     const cycler = setInterval(() => {
-      setCoin(Math.random() < 0.5 ? "👑" : "🔢");
+      setCoin(Math.random() < 0.5 ? "HEADS" : "TAILS");
     }, 110);
     setTimeout(() => {
       clearInterval(cycler);
       const landed = Math.random() < 0.5 ? "heads" : "tails";
-      setCoin(landed === "heads" ? "👑" : "🔢");
+      setCoin(landed === "heads" ? "HEADS" : "TAILS");
       const won = landed === pick;
       const winAmount = won ? amt * 2 : 0;
       const text = won
@@ -38,28 +38,28 @@ export default function CoinPage() {
   }
 
   if (!loaded) return <p>Loading…</p>;
-  if (!user) return <div className="card"><h1>🪙 Coin Flip</h1><p>Please sign in first.</p><Link href="/auth" className="btn">Sign In</Link></div>;
+  if (!user) return <div className="card"><h1>Coin Flip</h1><p>Please sign in first.</p><Link href="/auth" className="btn">Sign In</Link></div>;
 
   return (
     <div>
       <div className="card">
-        <h1>🪙 Coin Flip</h1>
+        <h1>Coin Flip</h1>
         <p className="muted">Pick Heads or Tails. Correct guess pays 2x.</p>
       </div>
       <BetBox bet={bet} setBet={setBet} balance={balance} disabled={flipping} />
       <div className="card" style={{ textAlign: "center" }}>
-        <div style={{ fontSize: 72 }} className={flipping ? "coin-flipping" : ""}>{coin}</div>
+        <div className={`art-coin art-coin-big ${flipping ? "coin-flipping" : ""}`}>{coin}</div>
         <div>
           {["heads", "tails"].map((p) => (
             <button key={p} type="button" className="chip" style={pick === p ? { borderColor: "#4ade80" } : {}} onClick={() => setPick(p)}>
-              {p === "heads" ? "Heads 👑" : "Tails 🔢"}
+              {p === "heads" ? "Heads" : "Tails"}
             </button>
           ))}
         </div>
         <button className="btn" onClick={flip} disabled={flipping}>FLIP COIN</button>
         {result && <p className={`result ${win === true ? "win result-win" : win === false ? "lose" : ""}`}>{result}</p>}
       </div>
-      <Link href="/games">← All games</Link>
+      <Link href="/games"> All games</Link>
     </div>
   );
 }

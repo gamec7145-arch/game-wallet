@@ -238,3 +238,116 @@ th, td { border-bottom: 1px solid #1e293b; padding: 8px 4px; text-align: left; }
 .ludo-base { display: flex; gap: 6px; align-items: center; }
 .ludo-controls { display: flex; gap: 12px; align-items: center; }
 .ludo-dice { font-size: 28px; font-weight: 900; }
+
+/* ================= RN777 — cinematic casino theme ================= */
+body { background: #07080f; }
+.card { background: linear-gradient(180deg, #121828, #0d1322); border: 1px solid #232c44; }
+a { color: #f5c518; }
+.btn { background: linear-gradient(180deg, #16a34a, #15803d); box-shadow: 0 4px 14px rgba(22,163,74,.35); }
+.btn-gold { background: linear-gradient(180deg, #f5c518, #b45309); color: #1a1005; box-shadow: 0 4px 14px rgba(245,197,24,.35); }
+.gold-text { background: linear-gradient(90deg, #fde68a, #f5c518, #f59e0b); -webkit-background-clip: text; background-clip: text; color: transparent; }
+
+/* ---- RN777 logo ---- */
+.rn-header { background: linear-gradient(180deg, #0b0d18, #07080f); border-bottom: 2px solid #f5c51833; box-shadow: 0 4px 24px rgba(0,0,0,.5); }
+.rn-logo { display: inline-flex; align-items: center; gap: 9px; }
+.rn-logo-mark { width: 38px; height: 38px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 22px; font-weight: 900; color: #1a1005; background: linear-gradient(135deg, #fde68a, #f5c518 45%, #b45309); box-shadow: 0 0 18px rgba(245,197,24,.55); transform: rotate(-4deg); }
+.rn-logo-text { font-size: 27px; font-weight: 900; font-style: italic; letter-spacing: -1px; color: #fff; line-height: 1; }
+.rn-logo-777 { background: linear-gradient(90deg, #fde68a, #f5c518, #f59e0b); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.balance-chip { background: linear-gradient(180deg, #f5c518, #d97706); color: #1a1005; box-shadow: 0 0 14px rgba(245,197,24,.4); }
+.balance-chip:hover { background: linear-gradient(180deg, #fde68a, #f59e0b); }
+.bottom-nav-item.active { color: #f5c518; }
+.drawer-link.active { border-left-color: #f5c518; }
+
+/* ---- Cinematic banner ---- */
+.banner-wrap { margin-bottom: 16px; }
+.banner-slide { position: relative; overflow: hidden; border-radius: 18px; min-height: 230px; padding: 26px 22px 54px; border: 1px solid #f5c51844; animation: bannerIn .5s ease-out; }
+.banner-slide-fly { background: radial-gradient(120% 140% at 10% 0%, #e11d48 0%, #7f1d1d 45%, #0b0d18 100%); }
+.banner-slide-spin { background: radial-gradient(120% 140% at 90% 0%, #f59e0b 0%, #78350f 50%, #0b0d18 100%); }
+.banner-slide-ludo { background: radial-gradient(120% 140% at 10% 100%, #16a34a 0%, #14532d 45%, #0b0d18 100%); }
+.banner-content { position: relative; z-index: 2; max-width: 560px; }
+.banner-kicker { display: inline-block; background: rgba(0,0,0,.45); border: 1px solid #f5c51888; color: #fde68a; font-size: 12px; font-weight: 800; letter-spacing: 2px; padding: 5px 12px; border-radius: 999px; }
+.banner-title { font-size: 30px; line-height: 1.15; margin: 12px 0 8px; color: #fff; text-shadow: 0 4px 24px rgba(0,0,0,.6); }
+.banner-sub { color: #e5e7eb; margin: 0 0 16px; font-size: 15px; }
+.banner-cta { background: linear-gradient(180deg, #fde68a, #f5c518); color: #1a1005; font-weight: 800; }
+.banner-cta:hover { background: linear-gradient(180deg, #fef3c7, #f59e0b); }
+.banner-cta2 { background: rgba(0,0,0,.5); border: 1px solid #ffffff44; }
+.banner-dots { position: absolute; right: 16px; bottom: 14px; z-index: 3; display: flex; gap: 6px; }
+.banner-dot { width: 9px; height: 9px; border-radius: 50%; border: none; background: #ffffff55; cursor: pointer; padding: 0; }
+.banner-dot.active { background: #f5c518; width: 26px; border-radius: 999px; }
+.banner-coins span { position: absolute; width: 44px; height: 44px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fef3c7, #f5c518 60%, #b45309); color: #451a03; display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 20px; opacity: .35; animation: floatCoin 4s ease-in-out infinite; }
+.banner-coins span:nth-child(1) { top: 12px; right: 8%; }
+.banner-coins span:nth-child(2) { top: 110px; right: 22%; width: 30px; height: 30px; font-size: 15px; animation-delay: .8s; }
+.banner-coins span:nth-child(3) { top: 30px; right: 38%; width: 24px; height: 24px; font-size: 12px; animation-delay: 1.6s; }
+.banner-coins span:nth-child(4) { bottom: 60px; right: 5%; width: 26px; height: 26px; font-size: 13px; animation-delay: 2.2s; }
+.banner-coins span:nth-child(5) { top: 70px; right: 48%; width: 20px; height: 20px; font-size: 11px; animation-delay: 1.1s; }
+.banner-shine { position: absolute; top: 0; bottom: 0; width: 90px; background: linear-gradient(90deg, transparent, rgba(255,255,255,.22), transparent); transform: skewX(-18deg); animation: shineSweep 3.2s ease-in-out infinite; z-index: 1; }
+.ticker { margin-top: 10px; overflow: hidden; background: #0d1322; border: 1px solid #232c44; border-radius: 10px; padding: 9px 0; }
+.ticker-track { display: flex; width: max-content; animation: marquee 26s linear infinite; }
+.ticker-track span { white-space: nowrap; font-weight: 800; font-size: 13px; letter-spacing: 1.5px; color: #f5c518; padding-right: 8px; }
+@keyframes bannerIn { from { transform: translateY(10px) scale(.985); opacity: 0; } to { transform: translateY(0) scale(1); opacity: 1; } }
+@keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+@keyframes shineSweep { 0% { left: -15%; } 55%, 100% { left: 115%; } }
+@keyframes floatCoin { 0%, 100% { transform: translateY(0) rotate(-6deg); } 50% { transform: translateY(-12px) rotate(8deg); } }
+
+/* ---- Cinematic game cards ---- */
+.game-card-detailed { border: 1px solid #232c44; background: linear-gradient(180deg, #121828, #0b0f1c); box-shadow: 0 6px 20px rgba(0,0,0,.35); transition: transform .2s ease, border-color .2s ease, box-shadow .2s ease; }
+.game-card-detailed:hover { transform: translateY(-4px) scale(1.01); border-color: #f5c518; box-shadow: 0 12px 32px rgba(245,197,24,.22), 0 6px 20px rgba(0,0,0,.5); }
+.game-visual { padding: 0; height: 150px; position: relative; }
+.game-badge { z-index: 3; background: linear-gradient(90deg, #e11d48, #f59e0b); box-shadow: 0 2px 10px rgba(225,29,72,.5); animation: badgePulse 1.8s ease-in-out infinite; }
+@keyframes badgePulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.08); } }
+.game-maxwin { position: absolute; left: 50%; bottom: 10px; transform: translateX(-50%); z-index: 3; white-space: nowrap; box-shadow: 0 2px 10px rgba(0,0,0,.5); }
+.game-art { height: 150px; display: flex; align-items: center; justify-content: center; position: relative; overflow: hidden; }
+.game-art::after { content: ""; position: absolute; inset: 0; background: radial-gradient(80% 90% at 50% 110%, rgba(255,255,255,.18), transparent 60%); pointer-events: none; }
+.art-reels { display: flex; gap: 8px; position: relative; z-index: 2; }
+.art-reels span { background: rgba(0,0,0,.4); border: 2px solid rgba(255,255,255,.35); color: #fff; font-size: 26px; font-weight: 900; padding: 10px 12px; border-radius: 10px; animation: floatBob 2.6s ease-in-out infinite; }
+.art-reels span:nth-child(2) { animation-delay: .4s; color: #fde68a; font-size: 20px; padding: 13px 10px; }
+.art-reels span:nth-child(3) { animation-delay: .8s; }
+.art-glow { position: absolute; width: 180px; height: 180px; border-radius: 50%; background: radial-gradient(circle, rgba(245,197,24,.45), transparent 70%); animation: glowPulse 2s ease-in-out infinite; }
+.art-plane { position: relative; z-index: 2; animation: flyAcross 2.8s ease-in-out infinite; filter: drop-shadow(0 6px 10px rgba(0,0,0,.5)); }
+@keyframes flyAcross { 0%, 100% { transform: translate(0, 6px) rotate(-4deg); } 50% { transform: translate(14px, -10px) rotate(2deg); } }
+.art-curve { position: absolute; left: 12%; right: 12%; bottom: 26px; height: 2px; background: linear-gradient(90deg, transparent, #fff, transparent); opacity: .6; }
+.art-mult { position: absolute; top: 10px; right: 10px; z-index: 2; background: rgba(0,0,0,.55); color: #fde68a; font-weight: 900; padding: 4px 10px; border-radius: 999px; font-size: 14px; }
+.art-dice-row { display: flex; gap: 12px; position: relative; z-index: 2; }
+.art-die { width: 58px; height: 58px; background: #fff; color: #111827; font-size: 30px; font-weight: 900; display: flex; align-items: center; justify-content: center; border-radius: 12px; box-shadow: 0 6px 16px rgba(0,0,0,.45); animation: diceWobble 1.6s ease-in-out infinite; }
+.art-die-2 { animation-delay: .5s; }
+@keyframes diceWobble { 0%, 100% { transform: rotate(-6deg); } 50% { transform: rotate(8deg) translateY(-6px); } }
+.art-mines { display: grid; grid-template-columns: repeat(3, 30px); gap: 7px; position: relative; z-index: 2; }
+.art-tile { width: 30px; height: 30px; background: rgba(0,0,0,.35); border: 1px solid rgba(255,255,255,.3); border-radius: 7px; }
+.art-gem { width: 30px; height: 30px; background: linear-gradient(135deg, #a5f3fc, #06b6d4); border-radius: 7px; display: flex; align-items: center; justify-content: center; color: #083344; font-size: 16px; animation: gemPulse 1.4s ease-in-out infinite; }
+@keyframes gemPulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.18); } }
+.art-wheel { width: 112px; height: 112px; border-radius: 50%; border: 5px solid #f5c518; background: conic-gradient(#e11d48 0 45deg, #f59e0b 45deg 90deg, #16a34a 90deg 135deg, #7c3aed 135deg 180deg, #e11d48 180deg 225deg, #f59e0b 225deg 270deg, #16a34a 270deg 315deg, #7c3aed 315deg 360deg); display: flex; align-items: center; justify-content: center; animation: spinSlow 9s linear infinite; box-shadow: 0 0 22px rgba(245,197,24,.4); position: relative; z-index: 2; }
+.art-wheel span { background: #0b0d18; color: #fde68a; font-weight: 900; font-size: 17px; padding: 8px 10px; border-radius: 50%; width: 52px; height: 52px; display: flex; align-items: center; justify-content: center; }
+@keyframes spinSlow { to { transform: rotate(360deg); } }
+.art-coin { width: 88px; height: 88px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fef3c7, #f5c518 55%, #b45309); color: #451a03; font-size: 38px; font-weight: 900; display: flex; align-items: center; justify-content: center; border: 4px solid #fde68a88; box-shadow: 0 0 26px rgba(245,197,24,.55); position: relative; z-index: 2; animation: floatBob 2.4s ease-in-out infinite; }
+.art-coin-big { width: 118px; height: 118px; font-size: 21px; margin: 6px auto; animation: none; }
+.art-dots { display: flex; gap: 12px; position: relative; z-index: 2; }
+.art-dots span { width: 40px; height: 40px; border-radius: 50%; box-shadow: 0 0 16px rgba(255,255,255,.35); animation: floatBob 2.2s ease-in-out infinite; }
+.art-dots span:nth-child(2) { animation-delay: .5s; }
+.art-dots span:nth-child(3) { animation-delay: 1s; }
+.color-dot-big { width: 76px; height: 76px; border-radius: 50%; display: inline-block; box-shadow: 0 0 24px rgba(255,255,255,.35); }
+.art-big { font-size: 66px; font-weight: 900; color: #fff; text-shadow: 0 6px 22px rgba(0,0,0,.6); position: relative; z-index: 2; }
+.art-sub { position: absolute; bottom: 12px; left: 50%; transform: translateX(-50%); color: #e5e7eb; font-weight: 800; font-size: 13px; letter-spacing: 2px; z-index: 2; }
+.art-cards { display: flex; position: relative; z-index: 2; }
+.art-card { width: 56px; height: 78px; background: #fff; color: #111827; font-size: 24px; font-weight: 900; display: flex; align-items: flex-start; padding: 8px; border-radius: 9px; transform: rotate(-9deg); box-shadow: 0 8px 18px rgba(0,0,0,.5); }
+.art-card-2 { color: #b91c1c; transform: rotate(9deg); margin-left: -12px; margin-top: 8px; }
+.art-rps { display: flex; gap: 10px; position: relative; z-index: 2; }
+.art-rps span { width: 48px; height: 48px; border-radius: 50%; background: rgba(0,0,0,.45); border: 2px solid rgba(255,255,255,.4); color: #fff; font-size: 22px; font-weight: 900; display: flex; align-items: center; justify-content: center; animation: floatBob 2.4s ease-in-out infinite; }
+.art-rps span:nth-child(2) { animation-delay: .45s; }
+.art-rps span:nth-child(3) { animation-delay: .9s; }
+.art-ludo { display: grid; grid-template-columns: repeat(2, 34px); gap: 8px; position: relative; z-index: 2; }
+.art-ludo span { width: 34px; height: 34px; border-radius: 9px; box-shadow: 0 4px 12px rgba(0,0,0,.4); }
+.art-carrom { width: 116px; height: 116px; border-radius: 50%; background: radial-gradient(circle at 40% 35%, #d97706, #92400e 70%); border: 5px solid #451a03; position: relative; z-index: 2; box-shadow: inset 0 0 20px rgba(0,0,0,.5); }
+.art-pocket { position: absolute; width: 20px; height: 20px; border-radius: 50%; background: #111827; top: 6px; left: 6px; }
+.art-coin-sm { position: absolute; width: 22px; height: 22px; border-radius: 50%; background: #fef3c7; border: 2px solid #b45309; bottom: 26px; left: 34px; }
+.art-coin-sm2 { background: #111827; border-color: #e5e7eb; bottom: 52px; left: 62px; }
+.rn-hero { background: linear-gradient(135deg, #121828, #3f2d06 130%); border: 1px solid #f5c51833; }
+.hero-badge { background: linear-gradient(90deg, #f5c518, #d97706); color: #1a1005; }
+.slot-symbol { color: #111827; font-weight: 900; font-size: 36px; }
+.slot-spin-btn { font-size: 30px; }
+@media (max-width: 600px) {
+  .banner-title { font-size: 22px; }
+  .banner-slide { min-height: 210px; padding: 20px 16px 52px; }
+  .game-visual, .game-art { height: 128px; }
+  .rn-logo-text { font-size: 23px; }
+  .rn-logo-mark { width: 34px; height: 34px; font-size: 19px; }
+}

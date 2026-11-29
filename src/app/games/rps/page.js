@@ -7,7 +7,7 @@ import { CURRENCY } from "../../../config";
 
 // Rock-Paper-Scissors vs the computer.
 // Win = 2x, Draw = bet refunded, Lose = 0.
-const CHOICES = { rock: "✊ Rock", paper: "✋ Paper", scissors: "✌️ Scissors" };
+const CHOICES = { rock: "Rock", paper: "Paper", scissors: "Scissors" };
 const BEATS = { rock: "scissors", paper: "rock", scissors: "paper" };
 
 export default function RpsPage() {
@@ -51,18 +51,18 @@ export default function RpsPage() {
   }
 
   if (!loaded) return <p>Loading…</p>;
-  if (!user) return <div className="card"><h1>✊ Rock Paper Scissors</h1><p>Please sign in first.</p><Link href="/auth" className="btn">Sign In</Link></div>;
+  if (!user) return <div className="card"><h1> Rock Paper Scissors</h1><p>Please sign in first.</p><Link href="/auth" className="btn">Sign In</Link></div>;
 
   return (
     <div>
       <div className="card">
-        <h1>✊ Rock Paper Scissors</h1>
+        <h1> Rock Paper Scissors</h1>
         <p className="muted">Beat the computer to win 2x. Draw refunds your bet.</p>
       </div>
       <BetBox bet={bet} setBet={setBet} balance={balance} disabled={false} />
       <div className="card" style={{ textAlign: "center" }}>
         <div style={{ fontSize: 48 }} className={shaking ? "rps-shaking" : ""}>
-          {mine ? CHOICES[mine] : "❓"} vs {theirs ? CHOICES[theirs] : "❓"}
+          {mine ? CHOICES[mine] : "?"} vs {theirs ? CHOICES[theirs] : "?"}
         </div>
         <div>
           {Object.entries(CHOICES).map(([id, label]) => (
@@ -71,7 +71,7 @@ export default function RpsPage() {
         </div>
         {result && <p className={`result ${win === true ? "win result-win" : win === false ? "lose" : ""}`}>{result}</p>}
       </div>
-      <Link href="/games">← All games</Link>
+      <Link href="/games"> All games</Link>
     </div>
   );
 }

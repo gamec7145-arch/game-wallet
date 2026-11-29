@@ -39,9 +39,9 @@ export default function DicePage() {
       if (hit) {
         const mult = pick === "seven" ? GAME_CONFIG.dice.seven : GAME_CONFIG.dice.highLow;
         winAmount = amt * mult;
-        text = `🎲 Rolled ${d1} + ${d2} = ${total}. You won ${CURRENCY}${winAmount} (${mult}x)!`;
+        text = `Rolled ${d1} + ${d2} = ${total}. You won ${CURRENCY}${winAmount} (${mult}x)!`;
       } else {
-        text = `🎲 Rolled ${d1} + ${d2} = ${total}. You lost.`;
+        text = `Rolled ${d1} + ${d2} = ${total}. You lost.`;
       }
       setResult(text); setWin(winAmount > 0);
       settle({ game: "Dice", bet: amt, winAmount, result: text });
@@ -49,17 +49,17 @@ export default function DicePage() {
   }
 
   if (!loaded) return <p>Loading…</p>;
-  if (!user) return <div className="card"><h1>🎲 Dice</h1><p>Please sign in first.</p><Link href="/auth" className="btn">Sign In</Link></div>;
+  if (!user) return <div className="card"><h1> Dice</h1><p>Please sign in first.</p><Link href="/auth" className="btn">Sign In</Link></div>;
 
   return (
     <div>
       <div className="card">
-        <h1>🎲 Dice</h1>
+        <h1> Dice</h1>
         <p className="muted">High (8–12) or Low (2–6) pays {GAME_CONFIG.dice.highLow}x · exact Seven pays {GAME_CONFIG.dice.seven}x</p>
       </div>
       <BetBox bet={bet} setBet={setBet} balance={balance} disabled={rolling} />
       <div className="card" style={{ textAlign: "center" }}>
-        <div style={{ fontSize: 56 }} className={rolling ? "dice-rolling" : ""}>🎲 {dice[0]} + {dice[1]} = {dice[0] + dice[1]}</div>
+        <div style={{ fontSize: 56 }} className={rolling ? "dice-rolling" : ""}> {dice[0]} + {dice[1]} = {dice[0] + dice[1]}</div>
         <div>
           {["high", "low", "seven"].map((p) => (
             <button key={p} type="button" className="chip" style={pick === p ? { borderColor: "#4ade80" } : {}} onClick={() => setPick(p)}>
@@ -70,7 +70,7 @@ export default function DicePage() {
         <button className="btn" onClick={roll} disabled={rolling}>ROLL DICE</button>
         {result && <p className={`result ${win === true ? "win result-win" : win === false ? "lose" : ""}`}>{result}</p>}
       </div>
-      <Link href="/games">← All games</Link>
+      <Link href="/games"> All games</Link>
     </div>
   );
 }

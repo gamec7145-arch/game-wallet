@@ -38,45 +38,45 @@ export default function HiloPage() {
     let winAmount = 0; let text = "";
     if (next === first) {
       winAmount = amt; // tie: refund
-      text = `🃏 Next card was also ${cardName(next)} — tie! Your bet ${CURRENCY}${amt} is refunded.`;
+      text = ` Next card was also ${cardName(next)} — tie! Your bet ${CURRENCY}${amt} is refunded.`;
     } else if ((dir === "higher" && next > first) || (dir === "lower" && next < first)) {
       winAmount = amt * 2;
-      text = `🃏 First ${cardName(first)}, next ${cardName(next)} — correct! You won ${CURRENCY}${winAmount} (2x)!`;
+      text = ` First ${cardName(first)}, next ${cardName(next)} — correct! You won ${CURRENCY}${winAmount} (2x)!`;
     } else {
-      text = `🃏 First ${cardName(first)}, next ${cardName(next)} — wrong, you lost.`;
+      text = ` First ${cardName(first)}, next ${cardName(next)} — wrong, you lost.`;
     }
     setResult(text); setWin(winAmount > 0);
     settle({ game: "Hi-Lo Card", bet: amt, winAmount, result: text });
   }
 
   if (!loaded) return <p>Loading…</p>;
-  if (!user) return <div className="card"><h1>🃏 Hi-Lo Card</h1><p>Please sign in first.</p><Link href="/auth" className="btn">Sign In</Link></div>;
+  if (!user) return <div className="card"><h1>Hi-Lo Card</h1><p>Please sign in first.</p><Link href="/auth" className="btn">Sign In</Link></div>;
 
   return (
     <div>
       <div className="card">
-        <h1>🃏 Hi-Lo Card</h1>
+        <h1>Hi-Lo Card</h1>
         <p className="muted">Guess if the next card is Higher or Lower. Correct pays 2x, tie refunds your bet.</p>
       </div>
       <BetBox bet={bet} setBet={setBet} balance={balance} disabled={first !== null && second === null} />
       <div className="card" style={{ textAlign: "center" }}>
         <div style={{ fontSize: 56 }}>
-          🃏 <span className="card-flip">{first === null ? "?" : cardName(first)}</span> &nbsp;→&nbsp;{" "}
-          <span className={second === -1 ? "card-flip" : ""}>{second === null ? "?" : second === -1 ? "🃏" : cardName(second)}</span>
+           <span className="card-flip">{first === null ? "?" : cardName(first)}</span> &nbsp;&nbsp;{" "}
+          <span className={second === -1 ? "card-flip" : ""}>{second === null ? "?" : second === -1 ? "?" : cardName(second)}</span>
         </div>
         {first === null ? (
           <button className="btn" onClick={deal}>DEAL CARD</button>
         ) : second === null ? (
           <div>
-            <button className="btn" onClick={() => guess("higher")}>HIGHER ⬆️</button>
-            <button className="btn btn-gold" onClick={() => guess("lower")}>LOWER ⬇️</button>
+            <button className="btn" onClick={() => guess("higher")}>HIGHER</button>
+            <button className="btn btn-gold" onClick={() => guess("lower")}>LOWER</button>
           </div>
         ) : (
           <button className="btn" onClick={deal}>PLAY AGAIN</button>
         )}
         {result && <p className={`result ${win === true ? "win result-win" : win === false ? "lose" : ""}`}>{result}</p>}
       </div>
-      <Link href="/games">← All games</Link>
+      <Link href="/games"> All games</Link>
     </div>
   );
 }

@@ -46,20 +46,20 @@ export default function WheelPage() {
       const won = pick === null || pick === idx;
       const winAmount = won ? Math.floor(amt * seg.mult) : 0;
       const text = won
-        ? `🎡 Wheel landed on ${seg.label} — you won ${CURRENCY}${winAmount} (${seg.mult}x)!`
-        : `🎡 Wheel landed on ${seg.label}, you picked ${SEGMENTS[pick].label} — you lost.`;
+        ? `Wheel landed on ${seg.label} — you won ${CURRENCY}${winAmount} (${seg.mult}x)!`
+        : `Wheel landed on ${seg.label}, you picked ${SEGMENTS[pick].label} — you lost.`;
       setResult(text); setWin(winAmount > 0); setSpinning(false);
       settle({ game: "Lucky Wheel", bet: amt, winAmount, result: text });
     }, 2600);
   }
 
   if (!loaded) return <p>Loading…</p>;
-  if (!user) return <div className="card"><h1>🎡 Lucky Wheel</h1><p>Please sign in first.</p><Link href="/auth" className="btn">Sign In</Link></div>;
+  if (!user) return <div className="card"><h1>Lucky Wheel</h1><p>Please sign in first.</p><Link href="/auth" className="btn">Sign In</Link></div>;
 
   return (
     <div>
       <div className="card">
-        <h1>🎡 Crazy Wheel</h1>
+        <h1> Crazy Wheel</h1>
         <p className="muted">Pick a ticket below (or spin without picking), then spin the wheel. Land on your ticket to win bet x its multiplier. Bonus games pay 4x–10x.</p>
       </div>
       <BetBox bet={bet} setBet={setBet} balance={balance} disabled={spinning} />
@@ -71,7 +71,7 @@ export default function WheelPage() {
               <span key={i} className="crazy-seg" style={{ transform: `rotate(${i * 45 + 22}deg) translateY(-92px)` }}>{s.label}</span>
             ))}
           </div>
-          <span className="crazy-hub">{landed === null ? "🎡" : landed.label}</span>
+          <span className="crazy-hub">{landed === null ? "SPIN" : landed.label}</span>
         </div>
         <div className="crazy-tickets">
           {SEGMENTS.map((s, i) => (
@@ -84,7 +84,7 @@ export default function WheelPage() {
         <button className="btn" onClick={spin} disabled={spinning}>SPIN WHEEL</button>
         {result && <p className={`result ${win === true ? "win result-win" : win === false ? "lose" : ""}`}>{result}</p>}
       </div>
-      <Link href="/games">← All games</Link>
+      <Link href="/games"> All games</Link>
     </div>
   );
 }

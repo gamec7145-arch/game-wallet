@@ -144,8 +144,8 @@ export default function AdminPage() {
       <div className="card">
         <h2>Search User — add money manually</h2>
         <p className="muted">
-          Search → click the user → click <strong>Add</strong> → type the
-          amount → click <strong>Add</strong> again. The amount is added
+          Search  click the user  click <strong>Add</strong>  type the
+          amount  click <strong>Add</strong> again. The amount is added
           immediately.
         </p>
         <form onSubmit={doSearch}>
@@ -160,7 +160,7 @@ export default function AdminPage() {
             onClick={() => selectUser(u)}
             style={{ display: "block", width: "100%", textAlign: "left", background: selectedUser?.id === u.id ? "#16a34a" : "#1e293b", color: "#fff", border: "1px solid #334155", borderRadius: 8, padding: "10px 12px", margin: "6px 0", cursor: "pointer", fontSize: 16 }}
           >
-            👤 {u.email} · {u.phone || "no phone"} · Balance: {CURRENCY}{u.balance ?? 0}
+             {u.email} · {u.phone || "no phone"} · Balance: {CURRENCY}{u.balance ?? 0}
             {" "}— click to open
           </button>
         ))}
@@ -168,14 +168,14 @@ export default function AdminPage() {
 
         {selectedUser && (
           <div style={{ border: "2px solid #4ade80", borderRadius: 12, padding: 16, marginTop: 12 }}>
-            <h3 style={{ marginTop: 0 }}>👤 {selectedUser.email}</h3>
+            <h3 style={{ marginTop: 0 }}> {selectedUser.email}</h3>
             <p className="muted">{selectedUser.phone || "no phone"}</p>
             <p>
               Current Balance: <span className="balance">{CURRENCY}{selectedUser.balance ?? 0}</span>
             </p>
             {!showAddBox ? (
               <button className="btn" onClick={() => setShowAddBox(true)} style={{ fontSize: 18, padding: "12px 28px" }}>
-                ➕ Add
+                 Add
               </button>
             ) : (
               <div>
@@ -190,7 +190,7 @@ export default function AdminPage() {
                   style={{ maxWidth: 250 }}
                 />
                 <button className="btn" onClick={confirmAdd} style={{ fontSize: 18, padding: "12px 28px" }}>
-                  ➕ Add
+                   Add
                 </button>
                 <button className="btn btn-secondary" onClick={() => { setShowAddBox(false); setAddAmount(""); }}>
                   Cancel

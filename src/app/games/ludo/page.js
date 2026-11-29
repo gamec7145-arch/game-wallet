@@ -133,7 +133,7 @@ export default function LudoPage() {
       setWinner(player);
       const youWon = player === "red";
       const winAmount = mode === "bot" && youWon ? potRef.current : 0;
-      setMsg(youWon ? `🏆 YOU WIN the pot ${CURRENCY}${potRef.current}!` : mode === "bot" ? "😞 Blue won the match — you lost your stake." : "🏆 Blue wins the fun match!");
+      setMsg(youWon ? `YOU WIN the pot ${CURRENCY}${potRef.current}!` : mode === "bot" ? " Blue won the match — you lost your stake." : " Blue wins the fun match!");
       if (mode === "bot") settle({ game: "Ludo", bet: Number(stake), winAmount, result: youWon ? `Won the Ludo pot ${CURRENCY}${potRef.current}` : "Lost the Ludo match" });
       return;
     }
@@ -148,13 +148,13 @@ export default function LudoPage() {
   }
 
   if (!loaded) return <p>Loading…</p>;
-  if (!user) return <div className="card"><h1>🏁 Ludo</h1><p>Please sign in first.</p><Link href="/auth" className="btn">Sign In</Link></div>;
+  if (!user) return <div className="card"><h1> Ludo</h1><p>Please sign in first.</p><Link href="/auth" className="btn">Sign In</Link></div>;
   if (!started) return (
     <div>
-      <div className="card"><h1>🏁 Ludo — 2 Player</h1><p className="muted">You are 🔴 Red, rival is 🔵 Blue. Roll a 6 to leave base, capture rivals, bring both tokens home first.</p></div>
+      <div className="card"><h1> Ludo — 2 Player</h1><p className="muted">You are  Red, rival is  Blue. Roll a 6 to leave base, capture rivals, bring both tokens home first.</p></div>
       <StakeMatch stake={stake} setStake={setStake} mode={mode} setMode={setMode} onStart={startMatch} disabled={false} />
       {msg && <p className="result lose">{msg}</p>}
-      <Link href="/games">← All games</Link>
+      <Link href="/games"> All games</Link>
     </div>
   );
 
@@ -167,8 +167,8 @@ export default function LudoPage() {
   return (
     <div>
       <div className="card">
-        <h1>🏁 Ludo — {mode === "bot" ? `Pot ${CURRENCY}${potRef.current}` : "Fun Match"}</h1>
-        <p className="muted">🔴 You (Red) vs 🔵 {mode === "bot" ? "Computer (Blue)" : "Friend (Blue)"} · Balance: {CURRENCY}{balance}</p>
+        <h1> Ludo — {mode === "bot" ? `Pot ${CURRENCY}${potRef.current}` : "Fun Match"}</h1>
+        <p className="muted"> You (Red) vs  {mode === "bot" ? "Computer (Blue)" : "Friend (Blue)"} · Balance: {CURRENCY}{balance}</p>
         <div className="ludo-board">
           {Array.from({ length: 81 }, (_, n) => {
             const r = Math.floor(n / 9), c = n % 9;
@@ -178,7 +178,7 @@ export default function LudoPage() {
             const k = `${r}-${c}`;
             return (
               <div key={n} className={`ludo-cell ${onPath ? "ludo-path" : ""} ${isHome ? "ludo-home" : ""} ${isCenter ? "ludo-center" : ""}`}>
-                {isCenter ? "🏆" : (cellTokens[k] || []).map(({ p, i }) => (
+                {isCenter ? "WIN" : (cellTokens[k] || []).map(({ p, i }) => (
                   <button key={`${p}${i}`} type="button" onClick={() => onTokenClick(p, i)}
                     className={`ludo-token ${p === "red" ? "token-red" : "token-blue"} ${movable.includes(i) && turn === p ? "token-movable" : ""}`}>
                     {i + 1}
@@ -189,15 +189,15 @@ export default function LudoPage() {
           })}
         </div>
         <div className="ludo-base-row">
-          <div className="ludo-base">🔴 Base: {tokens.red.map((s, i) => s === -1 ? (
+          <div className="ludo-base"> Base: {tokens.red.map((s, i) => s === -1 ? (
             <button key={i} type="button" onClick={() => onTokenClick("red", i)} className={`ludo-token token-red ${movable.includes(i) && turn === "red" ? "token-movable" : ""}`}>{i + 1}</button>
           ) : null)}</div>
-          <div className="ludo-base">🔵 Base: {tokens.blue.map((s, i) => s === -1 ? (
+          <div className="ludo-base"> Base: {tokens.blue.map((s, i) => s === -1 ? (
             <button key={i} type="button" onClick={() => onTokenClick("blue", i)} className={`ludo-token token-blue ${movable.includes(i) && turn === "blue" ? "token-movable" : ""}`}>{i + 1}</button>
           ) : null)}</div>
         </div>
         <div className="ludo-controls">
-          <span className="ludo-dice">{dice ? `🎲 ${dice}` : "🎲"}</span>
+          <span className="ludo-dice">{dice ? ` ${dice}` : ""}</span>
           <button type="button" className="btn" disabled={rolling || movable.length > 0 || turn !== "red" || winner} onClick={() => rollDice("red")}>
             {turn === "red" ? "ROLL DICE" : "Blue's turn…"}
           </button>
@@ -205,7 +205,7 @@ export default function LudoPage() {
         {msg && <p className="result">{msg}</p>}
         {winner && <button type="button" className="btn" onClick={() => setStarted(false)}>Play Again</button>}
       </div>
-      <Link href="/games">← All games</Link>
+      <Link href="/games"> All games</Link>
     </div>
   );
 }

@@ -6,7 +6,7 @@ import { APP_NAME } from "../config";
 export const metadata = {
   title: `${APP_NAME} — Play, Win, Withdraw`,
   description:
-    "Game Wallet demo: sign up, add money via bKash/Nagad/Rocket, play games with your balance, withdraw (min 250).",
+    "RN777: sign up, add money via bKash/Nagad/Rocket, play games with your balance, withdraw (min 250).",
 };
 
 export default function RootLayout({ children }) {
@@ -16,8 +16,7 @@ export default function RootLayout({ children }) {
         <Navbar />
         <main className="container">{children}</main>
         <footer className="container muted site-footer">
-          {APP_NAME} — demo prototype. Payment numbers shown are DEMO numbers
-          until changed in src/config.js.
+          {APP_NAME} — demo prototype. Payment numbers shown are DEMO numbers until changed in src/config.js.
         </footer>
         <BottomNav />
       </body>

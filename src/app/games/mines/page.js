@@ -35,7 +35,7 @@ export default function MinesPage() {
     setRevealed(next);
     if (mines.includes(i)) {
       setPlaying(false);
-      const text = `💥 Mine! You lost ${CURRENCY}${bet}`;
+      const text = `Mine! You lost ${CURRENCY}${bet}`;
       setResult(text); setWin(false);
       settle({ game: "Mines", bet: Number(bet), winAmount: 0, result: text });
     } else {
@@ -47,18 +47,18 @@ export default function MinesPage() {
   function cashOut() {
     if (!playing) return;
     const winAmount = Math.floor(Number(bet) * mult);
-    const text = `✅ Cashed out at ${mult.toFixed(1)}x — you won ${CURRENCY}${winAmount}`;
+    const text = `Cashed out at ${mult.toFixed(1)}x — you won ${CURRENCY}${winAmount}`;
     setPlaying(false); setResult(text); setWin(true);
     settle({ game: "Mines", bet: Number(bet), winAmount, result: text });
   }
 
   if (!loaded) return <p>Loading…</p>;
-  if (!user) return <div className="card"><h1>💣 Mines</h1><p>Please sign in first.</p><Link href="/auth" className="btn">Sign In</Link></div>;
+  if (!user) return <div className="card"><h1>Mines</h1><p>Please sign in first.</p><Link href="/auth" className="btn">Sign In</Link></div>;
 
   return (
     <div>
       <div className="card">
-        <h1>💣 Mines</h1>
+        <h1>Mines</h1>
         <p className="muted">{GAME_CONFIG.mines.mineCount} hidden mines in 25 tiles. Each safe tile adds {GAME_CONFIG.mines.perSafeTile}x. Cash out any time.</p>
       </div>
       <BetBox bet={bet} setBet={setBet} balance={balance} disabled={playing} />
@@ -75,7 +75,7 @@ export default function MinesPage() {
                 disabled={!playing || isRevealed}
                 onClick={() => clickTile(i)}
               >
-                {isRevealed ? (isMine ? "💣" : "💎") : "?"}
+                {isRevealed ? (isMine ? "X" : "◆") : "?"}
               </button>
             );
           })}
@@ -91,7 +91,7 @@ export default function MinesPage() {
         </div>
         {result && <p className={`result ${win === true ? "win result-win" : win === false ? "lose" : ""}`}>{result}</p>}
       </div>
-      <Link href="/games">← All games</Link>
+      <Link href="/games"> All games</Link>
     </div>
   );
 }

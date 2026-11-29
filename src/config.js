@@ -41,5 +41,5 @@ export const GAME_CONFIG = {
   wheel: { segments: [0, 0.5, 1, 2, 5, 10, 2, 0.5] }, // wheel multipliers
 };
 
-export const APP_NAME = "Game Wallet";
+export const APP_NAME = "RN777";
 export const CURRENCY = "৳";
