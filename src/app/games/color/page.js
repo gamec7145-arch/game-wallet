@@ -1,0 +1,65 @@
+"use client";
+import { useState } from "react";
+import Link from "next/link";
+import BetBox from "../../../components/BetBox";
+import { useGame } from "../../../components/useGame";
+import { CURRENCY } from "../../../config";
+
+// Color Prediction: pick Red, Green or Violet.
+// Red/Green hit often and pay 2x; Violet is rare (10%) and pays 9x.
+export default function ColorPage() {
+  const { user, balance, loaded, placeBet, settle } = useGame();
+  const [bet, setBet] = useState("50");
+  const [pick, setPick] = useState("red");
+  const [landed, setLanded] = useState(null);
+  const [result, setResult] = useState("");
+  const [win, setWin] = useState(null);
+
+  const COLORS = {
+    red: { emoji: "🔴", label: "Red", mult: 2 },
+    green: { emoji: "🟢", label: "Green", mult: 2 },
+    violet: { emoji: "🟣", label: "Violet", mult: 9 },
+  };
+
+  function play() {
+    const amt = Number(bet);
+    const placed = placeBet(amt);
+    if (!placed.ok) { setResult(placed.error); setWin(false); return; }
+    const roll = Math.random();
+    const color = roll < 0.1 ? "violet" : roll < 0.55 ? "red" : "green";
+    setLanded(color);
+    const won = color === pick;
+    const winAmount = won ? amt * COLORS[pick].mult : 0;
+    const text = won
+      ? `${COLORS[color].emoji} It landed ${COLORS[color].label}! You won ${CURRENCY}${winAmount} (${COLORS[pick].mult}x)!`
+      : `${COLORS[color].emoji} It landed ${COLORS[color].label} — you lost.`;
+    setResult(text); setWin(won);
+    settle({ game: "Color Prediction", bet: amt, winAmount, result: text });
+  }
+
+  if (!loaded) return <p>Loading…</p>;
+  if (!user) return <div className="card"><h1>🔴 Color Prediction</h1><p>Please sign in first.</p><Link href="/auth" className="btn">Sign In</Link></div>;
+
+  return (
+    <div>
+      <div className="card">
+        <h1>🔴 Color Prediction</h1>
+        <p className="muted">Red / Green pay 2x · Violet is rare and pays 9x.</p>
+      </div>
+      <BetBox bet={bet} setBet={setBet} balance={balance} disabled={false} />
+      <div className="card" style={{ textAlign: "center" }}>
+        <div style={{ fontSize: 72 }}>{landed ? COLORS[landed].emoji : "❓"}</div>
+        <div>
+          {Object.entries(COLORS).map(([id, c]) => (
+            <button key={id} type="button" className="chip" style={pick === id ? { borderColor: "#4ade80" } : {}} onClick={() => setPick(id)}>
+              {c.emoji} {c.label} ({c.mult}x)
+            </button>
+          ))}
+        </div>
+        <button className="btn" onClick={play}>PREDICT</button>
+        {result && <p className={`result ${win === true ? "win" : win === false ? "lose" : ""}`}>{result}</p>}
+      </div>
+      <Link href="/games">← All games</Link>
+    </div>
+  );
+}
