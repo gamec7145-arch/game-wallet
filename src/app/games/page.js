@@ -13,8 +13,8 @@ export default function GamesPage() {
         </p>
       </div>
       <div className="grid grid-games">
-        {GAMES.map((g) => (
-          <GameCard key={g.slug} g={g} />
+        {GAMES.map((g, i) => (
+          <GameCard key={g.slug} g={g} index={i} />
         ))}
       </div>
     </div>

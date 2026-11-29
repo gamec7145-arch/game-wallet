@@ -12,6 +12,7 @@ export default function ColorPage() {
   const [bet, setBet] = useState("50");
   const [pick, setPick] = useState("red");
   const [landed, setLanded] = useState(null);
+  const [cycling, setCycling] = useState(false);
   const [result, setResult] = useState("");
   const [win, setWin] = useState(null);
 
@@ -25,16 +26,26 @@ export default function ColorPage() {
     const amt = Number(bet);
     const placed = placeBet(amt);
     if (!placed.ok) { setResult(placed.error); setWin(false); return; }
+    setCycling(true); setResult("Drawing…"); setWin(null);
+    // Colors flash rapidly like a real prediction draw, then it lands.
+    const keys = ["red", "green", "violet"];
+    const cycler = setInterval(() => {
+      setLanded(keys[Math.floor(Math.random() * keys.length)]);
+    }, 110);
     const roll = Math.random();
     const color = roll < 0.1 ? "violet" : roll < 0.55 ? "red" : "green";
-    setLanded(color);
-    const won = color === pick;
-    const winAmount = won ? amt * COLORS[pick].mult : 0;
-    const text = won
-      ? `${COLORS[color].emoji} It landed ${COLORS[color].label}! You won ${CURRENCY}${winAmount} (${COLORS[pick].mult}x)!`
-      : `${COLORS[color].emoji} It landed ${COLORS[color].label} — you lost.`;
-    setResult(text); setWin(won);
-    settle({ game: "Color Prediction", bet: amt, winAmount, result: text });
+    setTimeout(() => {
+      clearInterval(cycler);
+      setCycling(false);
+      setLanded(color);
+      const won = color === pick;
+      const winAmount = won ? amt * COLORS[pick].mult : 0;
+      const text = won
+        ? `${COLORS[color].emoji} It landed ${COLORS[color].label}! You won ${CURRENCY}${winAmount} (${COLORS[pick].mult}x)!`
+        : `${COLORS[color].emoji} It landed ${COLORS[color].label} — you lost.`;
+      setResult(text); setWin(won);
+      settle({ game: "Color Prediction", bet: amt, winAmount, result: text });
+    }, 900);
   }
 
   if (!loaded) return <p>Loading…</p>;
@@ -48,7 +59,7 @@ export default function ColorPage() {
       </div>
       <BetBox bet={bet} setBet={setBet} balance={balance} disabled={false} />
       <div className="card" style={{ textAlign: "center" }}>
-        <div style={{ fontSize: 72 }}>{landed ? COLORS[landed].emoji : "❓"}</div>
+        <div style={{ fontSize: 72 }} className={cycling ? "color-cycle" : ""}>{landed ? COLORS[landed].emoji : "❓"}</div>
         <div>
           {Object.entries(COLORS).map(([id, c]) => (
             <button key={id} type="button" className="chip" style={pick === id ? { borderColor: "#4ade80" } : {}} onClick={() => setPick(id)}>
@@ -56,8 +67,8 @@ export default function ColorPage() {
             </button>
           ))}
         </div>
-        <button className="btn" onClick={play}>PREDICT</button>
-        {result && <p className={`result ${win === true ? "win" : win === false ? "lose" : ""}`}>{result}</p>}
+        <button className="btn" onClick={play} disabled={cycling}>PREDICT</button>
+        {result && <p className={`result ${win === true ? "win result-win" : win === false ? "lose" : ""}`}>{result}</p>}
       </div>
       <Link href="/games">← All games</Link>
     </div>

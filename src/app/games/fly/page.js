@@ -63,14 +63,25 @@ export default function FlyPage() {
       </div>
       <BetBox bet={bet} setBet={setBet} balance={balance} disabled={flying} />
       <div className="card" style={{ textAlign: "center" }}>
-        <div style={{ fontSize: 56 }}>{flying ? "🚀" : "🛬"}</div>
-        <div className="balance">{mult.toFixed(2)}x</div>
+        <div className="rocket-stage">
+          <span className="rocket-cloud" style={{ left: "12%", top: "18%" }}>☁️</span>
+          <span className="rocket-cloud" style={{ left: "72%", top: "32%", animationDelay: ".8s" }}>☁️</span>
+          <span className="rocket-cloud" style={{ left: "40%", top: "8%", animationDelay: "1.4s" }}>⭐</span>
+          {flying && <div className="rocket-trail" style={{ height: `${Math.min(120, mult * 12)}px` }} />}
+          <div
+            className={`rocket ${flying ? "rocket-flying" : ""} ${!flying && win === false && mult > 1 ? "rocket-crashed" : ""}`}
+            style={{ bottom: `${12 + Math.min(96, (mult - 1) * 22)}px` }}
+          >
+            {flying ? "🚀" : win === false && mult > 1 ? "💥" : "🛬"}
+          </div>
+        </div>
+        <div className={`balance ${flying ? "mult-big" : ""}`}>{mult.toFixed(2)}x</div>
         {!flying ? (
-          <button className="btn" onClick={start}>FLY ✈️</button>
+          <button className="btn btn-glow" onClick={start}>FLY ✈️</button>
         ) : (
           <button className="btn btn-gold" onClick={cashOut}>CASH OUT ({CURRENCY}{Math.floor(Number(bet) * mult)})</button>
         )}
-        {result && <p className={`result ${win === true ? "win" : win === false ? "lose" : ""}`}>{result}</p>}
+        {result && <p className={`result ${win === true ? "win result-win" : win === false ? "lose" : ""}`}>{result}</p>}
       </div>
       <Link href="/games">← All games</Link>
     </div>

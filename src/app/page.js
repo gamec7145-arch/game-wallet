@@ -46,8 +46,8 @@ export default function Home() {
         <Link href="/games" className="muted">View all →</Link>
       </div>
       <div className="grid grid-games">
-        {GAMES.map((g) => (
-          <GameCard key={g.slug} g={g} />
+        {GAMES.map((g, i) => (
+          <GameCard key={g.slug} g={g} index={i} />
         ))}
       </div>
 

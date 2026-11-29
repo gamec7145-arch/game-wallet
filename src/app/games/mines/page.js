@@ -71,7 +71,7 @@ export default function MinesPage() {
             return (
               <button
                 key={i}
-                className={`tile ${isRevealed ? (isMine ? "mine" : "safe") : ""}`}
+                className={`tile ${isRevealed ? (isMine ? "mine mine-boom" : "safe tile-pop") : ""}`}
                 disabled={!playing || isRevealed}
                 onClick={() => clickTile(i)}
               >
@@ -89,7 +89,7 @@ export default function MinesPage() {
             </button>
           )}
         </div>
-        {result && <p className={`result ${win === true ? "win" : win === false ? "lose" : ""}`}>{result}</p>}
+        {result && <p className={`result ${win === true ? "win result-win" : win === false ? "lose" : ""}`}>{result}</p>}
       </div>
       <Link href="/games">← All games</Link>
     </div>

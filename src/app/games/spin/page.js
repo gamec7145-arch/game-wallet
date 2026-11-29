@@ -21,9 +21,15 @@ export default function SpinPage() {
     const placed = placeBet(amt);
     if (!placed.ok) { setResult(placed.error); setWin(false); return; }
     setSpinning(true); setResult("Spinning…"); setWin(null);
+    // Reels cycle fast like a real slot machine, then stop one by one.
+    const final = [0, 1, 2].map(() => SYMBOLS[Math.floor(Math.random() * SYMBOLS.length)]);
+    const cycler = setInterval(() => {
+      setReels([0, 1, 2].map(() => SYMBOLS[Math.floor(Math.random() * SYMBOLS.length)]));
+    }, 90);
     setTimeout(() => {
-      const r = [0, 1, 2].map(() => SYMBOLS[Math.floor(Math.random() * SYMBOLS.length)]);
-      setReels(r);
+      clearInterval(cycler);
+      setReels(final);
+      const r = final;
       let winAmount = 0; let text = "";
       if (r[0] === r[1] && r[1] === r[2]) { winAmount = amt * GAME_CONFIG.spin.threeMatch; text = `JACKPOT! 3x ${r[0]} — you won ${CURRENCY}${winAmount}`; }
       else if (r[0] === r[1] || r[1] === r[2] || r[0] === r[2]) { winAmount = amt * GAME_CONFIG.spin.twoMatch; text = `2 matching! You won ${CURRENCY}${winAmount}`; }
@@ -31,7 +37,7 @@ export default function SpinPage() {
       setResult(text); setWin(winAmount > 0);
       settle({ game: "Spin", bet: amt, winAmount, result: text });
       setSpinning(false);
-    }, 800);
+    }, 1200);
   }
 
   if (!loaded) return <p>Loading…</p>;
@@ -45,9 +51,13 @@ export default function SpinPage() {
       </div>
       <BetBox bet={bet} setBet={setBet} balance={balance} disabled={spinning} />
       <div className="card" style={{ textAlign: "center" }}>
-        <div style={{ fontSize: 64 }}>{reels.join(" ")}</div>
-        <button className="btn" onClick={spin} disabled={spinning}>SPIN</button>
-        {result && <p className={`result ${win === true ? "win" : win === false ? "lose" : ""}`}>{result}</p>}
+        <div style={{ fontSize: 64 }}>
+          {reels.map((s, i) => (
+            <span key={i} className={`reel ${spinning ? "reel-spinning" : ""}`} style={{ animationDelay: `${i * 0.06}s` }}>{s}</span>
+          ))}
+        </div>
+        <button className={`btn ${!spinning ? "btn-glow" : ""}`} onClick={spin} disabled={spinning}>SPIN</button>
+        {result && <p className={`result ${win === true ? "win result-win" : win === false ? "lose" : ""}`}>{result}</p>}
       </div>
       <Link href="/games">← All games</Link>
     </div>

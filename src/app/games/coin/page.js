@@ -20,7 +20,11 @@ export default function CoinPage() {
     const placed = placeBet(amt);
     if (!placed.ok) { setResult(placed.error); setWin(false); return; }
     setFlipping(true); setResult("Flipping…"); setWin(null);
+    const cycler = setInterval(() => {
+      setCoin(Math.random() < 0.5 ? "👑" : "🔢");
+    }, 110);
     setTimeout(() => {
+      clearInterval(cycler);
       const landed = Math.random() < 0.5 ? "heads" : "tails";
       setCoin(landed === "heads" ? "👑" : "🔢");
       const won = landed === pick;
@@ -44,7 +48,7 @@ export default function CoinPage() {
       </div>
       <BetBox bet={bet} setBet={setBet} balance={balance} disabled={flipping} />
       <div className="card" style={{ textAlign: "center" }}>
-        <div style={{ fontSize: 72 }}>{coin}</div>
+        <div style={{ fontSize: 72 }} className={flipping ? "coin-flipping" : ""}>{coin}</div>
         <div>
           {["heads", "tails"].map((p) => (
             <button key={p} type="button" className="chip" style={pick === p ? { borderColor: "#4ade80" } : {}} onClick={() => setPick(p)}>
@@ -53,7 +57,7 @@ export default function CoinPage() {
           ))}
         </div>
         <button className="btn" onClick={flip} disabled={flipping}>FLIP COIN</button>
-        {result && <p className={`result ${win === true ? "win" : win === false ? "lose" : ""}`}>{result}</p>}
+        {result && <p className={`result ${win === true ? "win result-win" : win === false ? "lose" : ""}`}>{result}</p>}
       </div>
       <Link href="/games">← All games</Link>
     </div>

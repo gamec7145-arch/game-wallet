@@ -11,6 +11,7 @@ export default function NumberPage() {
   const [bet, setBet] = useState("50");
   const [pick, setPick] = useState("5");
   const [drawn, setDrawn] = useState(null);
+  const [rolling, setRolling] = useState(false);
   const [result, setResult] = useState("");
   const [win, setWin] = useState(null);
 
@@ -18,15 +19,24 @@ export default function NumberPage() {
     const amt = Number(bet);
     const placed = placeBet(amt);
     if (!placed.ok) { setResult(placed.error); setWin(false); return; }
+    setRolling(true); setResult("Drawing a number…"); setWin(null);
+    // Numbers roll fast like a lottery draw, then it stops.
+    const cycler = setInterval(() => {
+      setDrawn(1 + Math.floor(Math.random() * 10));
+    }, 80);
     const n = 1 + Math.floor(Math.random() * 10);
-    setDrawn(n);
-    const won = n === Number(pick);
-    const winAmount = won ? amt * 8 : 0;
-    const text = won
-      ? `🎯 The number was ${n} — exact match! You won ${CURRENCY}${winAmount} (8x)!`
-      : `The number was ${n}, you picked ${pick} — you lost.`;
-    setResult(text); setWin(won);
-    settle({ game: "Number Guess", bet: amt, winAmount, result: text });
+    setTimeout(() => {
+      clearInterval(cycler);
+      setRolling(false);
+      setDrawn(n);
+      const won = n === Number(pick);
+      const winAmount = won ? amt * 8 : 0;
+      const text = won
+        ? `🎯 The number was ${n} — exact match! You won ${CURRENCY}${winAmount} (8x)!`
+        : `The number was ${n}, you picked ${pick} — you lost.`;
+      setResult(text); setWin(won);
+      settle({ game: "Number Guess", bet: amt, winAmount, result: text });
+    }, 850);
   }
 
   if (!loaded) return <p>Loading…</p>;
@@ -40,7 +50,7 @@ export default function NumberPage() {
       </div>
       <BetBox bet={bet} setBet={setBet} balance={balance} disabled={false} />
       <div className="card" style={{ textAlign: "center" }}>
-        <div style={{ fontSize: 64 }}>{drawn === null ? "❓" : drawn}</div>
+        <div style={{ fontSize: 64 }} className={rolling ? "color-cycle" : ""}>{drawn === null ? "❓" : drawn}</div>
         <div>
           {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((n) => (
             <button key={n} type="button" className="chip" style={Number(pick) === n ? { borderColor: "#4ade80" } : {}} onClick={() => setPick(String(n))}>
@@ -48,8 +58,8 @@ export default function NumberPage() {
             </button>
           ))}
         </div>
-        <button className="btn" onClick={play}>GUESS</button>
-        {result && <p className={`result ${win === true ? "win" : win === false ? "lose" : ""}`}>{result}</p>}
+        <button className="btn" onClick={play} disabled={rolling}>GUESS</button>
+        {result && <p className={`result ${win === true ? "win result-win" : win === false ? "lose" : ""}`}>{result}</p>}
       </div>
       <Link href="/games">← All games</Link>
     </div>

@@ -12,6 +12,7 @@ export default function DicePage() {
   const [bet, setBet] = useState("50");
   const [pick, setPick] = useState("high");
   const [dice, setDice] = useState([1, 1]);
+  const [rolling, setRolling] = useState(false);
   const [result, setResult] = useState("");
   const [win, setWin] = useState(null);
 
@@ -19,24 +20,32 @@ export default function DicePage() {
     const amt = Number(bet);
     const placed = placeBet(amt);
     if (!placed.ok) { setResult(placed.error); setWin(false); return; }
+    setRolling(true); setResult("Rolling…"); setWin(null);
+    const cycler = setInterval(() => {
+      setDice([1 + Math.floor(Math.random() * 6), 1 + Math.floor(Math.random() * 6)]);
+    }, 90);
     const d1 = 1 + Math.floor(Math.random() * 6);
     const d2 = 1 + Math.floor(Math.random() * 6);
-    const total = d1 + d2;
-    setDice([d1, d2]);
-    let winAmount = 0; let text = "";
-    const hit =
-      (pick === "high" && total >= 8 && total <= 12) ||
-      (pick === "low" && total >= 2 && total <= 6) ||
-      (pick === "seven" && total === 7);
-    if (hit) {
-      const mult = pick === "seven" ? GAME_CONFIG.dice.seven : GAME_CONFIG.dice.highLow;
-      winAmount = amt * mult;
-      text = `🎲 Rolled ${d1} + ${d2} = ${total}. You won ${CURRENCY}${winAmount} (${mult}x)!`;
-    } else {
-      text = `🎲 Rolled ${d1} + ${d2} = ${total}. You lost.`;
-    }
-    setResult(text); setWin(winAmount > 0);
-    settle({ game: "Dice", bet: amt, winAmount, result: text });
+    setTimeout(() => {
+      clearInterval(cycler);
+      const total = d1 + d2;
+      setDice([d1, d2]);
+      setRolling(false);
+      let winAmount = 0; let text = "";
+      const hit =
+        (pick === "high" && total >= 8 && total <= 12) ||
+        (pick === "low" && total >= 2 && total <= 6) ||
+        (pick === "seven" && total === 7);
+      if (hit) {
+        const mult = pick === "seven" ? GAME_CONFIG.dice.seven : GAME_CONFIG.dice.highLow;
+        winAmount = amt * mult;
+        text = `🎲 Rolled ${d1} + ${d2} = ${total}. You won ${CURRENCY}${winAmount} (${mult}x)!`;
+      } else {
+        text = `🎲 Rolled ${d1} + ${d2} = ${total}. You lost.`;
+      }
+      setResult(text); setWin(winAmount > 0);
+      settle({ game: "Dice", bet: amt, winAmount, result: text });
+    }, 800);
   }
 
   if (!loaded) return <p>Loading…</p>;
@@ -48,9 +57,9 @@ export default function DicePage() {
         <h1>🎲 Dice</h1>
         <p className="muted">High (8–12) or Low (2–6) pays {GAME_CONFIG.dice.highLow}x · exact Seven pays {GAME_CONFIG.dice.seven}x</p>
       </div>
-      <BetBox bet={bet} setBet={setBet} balance={balance} disabled={false} />
+      <BetBox bet={bet} setBet={setBet} balance={balance} disabled={rolling} />
       <div className="card" style={{ textAlign: "center" }}>
-        <div style={{ fontSize: 56 }}>🎲 {dice[0]} + {dice[1]} = {dice[0] + dice[1]}</div>
+        <div style={{ fontSize: 56 }} className={rolling ? "dice-rolling" : ""}>🎲 {dice[0]} + {dice[1]} = {dice[0] + dice[1]}</div>
         <div>
           {["high", "low", "seven"].map((p) => (
             <button key={p} type="button" className="chip" style={pick === p ? { borderColor: "#4ade80" } : {}} onClick={() => setPick(p)}>
@@ -58,8 +67,8 @@ export default function DicePage() {
             </button>
           ))}
         </div>
-        <button className="btn" onClick={roll}>ROLL DICE</button>
-        {result && <p className={`result ${win === true ? "win" : win === false ? "lose" : ""}`}>{result}</p>}
+        <button className="btn" onClick={roll} disabled={rolling}>ROLL DICE</button>
+        {result && <p className={`result ${win === true ? "win result-win" : win === false ? "lose" : ""}`}>{result}</p>}
       </div>
       <Link href="/games">← All games</Link>
     </div>

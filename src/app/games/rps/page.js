@@ -15,6 +15,7 @@ export default function RpsPage() {
   const [bet, setBet] = useState("50");
   const [mine, setMine] = useState(null);
   const [theirs, setTheirs] = useState(null);
+  const [shaking, setShaking] = useState(false);
   const [result, setResult] = useState("");
   const [win, setWin] = useState(null);
 
@@ -22,20 +23,31 @@ export default function RpsPage() {
     const amt = Number(bet);
     const placed = placeBet(amt);
     if (!placed.ok) { setResult(placed.error); setWin(false); return; }
+    setShaking(true); setResult("Rock… Paper… Scissors…"); setWin(null);
+    // Both hands shake like a real shoot, then reveal.
+    const hands = ["rock", "paper", "scissors"];
+    const cycler = setInterval(() => {
+      const h = hands[Math.floor(Math.random() * 3)];
+      setMine(h); setTheirs(hands[Math.floor(Math.random() * 3)]);
+    }, 120);
     const comp = ["rock", "paper", "scissors"][Math.floor(Math.random() * 3)];
-    setMine(pick); setTheirs(comp);
-    let winAmount = 0; let text = "";
-    if (pick === comp) {
-      winAmount = amt; // draw: refund
-      text = `Both picked ${CHOICES[pick]} — draw! Your bet ${CURRENCY}${amt} is refunded.`;
-    } else if (BEATS[pick] === comp) {
-      winAmount = amt * 2;
-      text = `${CHOICES[pick]} beats ${CHOICES[comp]} — you won ${CURRENCY}${winAmount} (2x)!`;
-    } else {
-      text = `${CHOICES[comp]} beats ${CHOICES[pick]} — you lost.`;
-    }
-    setResult(text); setWin(winAmount > 0);
-    settle({ game: "Rock Paper Scissors", bet: amt, winAmount, result: text });
+    setTimeout(() => {
+      clearInterval(cycler);
+      setShaking(false);
+      setMine(pick); setTheirs(comp);
+      let winAmount = 0; let text = "";
+      if (pick === comp) {
+        winAmount = amt; // draw: refund
+        text = `Both picked ${CHOICES[pick]} — draw! Your bet ${CURRENCY}${amt} is refunded.`;
+      } else if (BEATS[pick] === comp) {
+        winAmount = amt * 2;
+        text = `${CHOICES[pick]} beats ${CHOICES[comp]} — you won ${CURRENCY}${winAmount} (2x)!`;
+      } else {
+        text = `${CHOICES[comp]} beats ${CHOICES[pick]} — you lost.`;
+      }
+      setResult(text); setWin(winAmount > 0);
+      settle({ game: "Rock Paper Scissors", bet: amt, winAmount, result: text });
+    }, 700);
   }
 
   if (!loaded) return <p>Loading…</p>;
@@ -49,15 +61,15 @@ export default function RpsPage() {
       </div>
       <BetBox bet={bet} setBet={setBet} balance={balance} disabled={false} />
       <div className="card" style={{ textAlign: "center" }}>
-        <div style={{ fontSize: 48 }}>
+        <div style={{ fontSize: 48 }} className={shaking ? "rps-shaking" : ""}>
           {mine ? CHOICES[mine] : "❓"} vs {theirs ? CHOICES[theirs] : "❓"}
         </div>
         <div>
           {Object.entries(CHOICES).map(([id, label]) => (
-            <button key={id} className="btn" onClick={() => play(id)}>{label}</button>
+            <button key={id} className="btn" onClick={() => play(id)} disabled={shaking}>{label}</button>
           ))}
         </div>
-        {result && <p className={`result ${win === true ? "win" : win === false ? "lose" : ""}`}>{result}</p>}
+        {result && <p className={`result ${win === true ? "win result-win" : win === false ? "lose" : ""}`}>{result}</p>}
       </div>
       <Link href="/games">← All games</Link>
     </div>

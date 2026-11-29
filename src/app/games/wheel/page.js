@@ -46,11 +46,11 @@ export default function WheelPage() {
       </div>
       <BetBox bet={bet} setBet={setBet} balance={balance} disabled={spinning} />
       <div className="card" style={{ textAlign: "center" }}>
-        <div className="wheel" style={{ transform: `rotate(${rotation}deg)` }}>
+        <div className={`wheel ${spinning ? "btn-glow" : ""}`} style={{ transform: `rotate(${rotation}deg)` }}>
           {landed === null ? "🎡" : `${landed}x`}
         </div>
         <button className="btn" onClick={spin} disabled={spinning}>SPIN WHEEL</button>
-        {result && <p className={`result ${win === true ? "win" : win === false ? "lose" : ""}`}>{result}</p>}
+        {result && <p className={`result ${win === true ? "win result-win" : win === false ? "lose" : ""}`}>{result}</p>}
       </div>
       <Link href="/games">← All games</Link>
     </div>

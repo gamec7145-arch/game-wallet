@@ -32,7 +32,9 @@ export default function HiloPage() {
     if (first === null || second !== null) return;
     const amt = Number(bet);
     const next = 1 + Math.floor(Math.random() * 13);
-    setSecond(next);
+    // Flip the second card in with a short delay so it feels like a real deal.
+    setSecond(-1);
+    setTimeout(() => setSecond(next), 350);
     let winAmount = 0; let text = "";
     if (next === first) {
       winAmount = amt; // tie: refund
@@ -59,7 +61,8 @@ export default function HiloPage() {
       <BetBox bet={bet} setBet={setBet} balance={balance} disabled={first !== null && second === null} />
       <div className="card" style={{ textAlign: "center" }}>
         <div style={{ fontSize: 56 }}>
-          🃏 {first === null ? "?" : cardName(first)} &nbsp;→&nbsp; {second === null ? "?" : cardName(second)}
+          🃏 <span className="card-flip">{first === null ? "?" : cardName(first)}</span> &nbsp;→&nbsp;{" "}
+          <span className={second === -1 ? "card-flip" : ""}>{second === null ? "?" : second === -1 ? "🃏" : cardName(second)}</span>
         </div>
         {first === null ? (
           <button className="btn" onClick={deal}>DEAL CARD</button>
@@ -71,7 +74,7 @@ export default function HiloPage() {
         ) : (
           <button className="btn" onClick={deal}>PLAY AGAIN</button>
         )}
-        {result && <p className={`result ${win === true ? "win" : win === false ? "lose" : ""}`}>{result}</p>}
+        {result && <p className={`result ${win === true ? "win result-win" : win === false ? "lose" : ""}`}>{result}</p>}
       </div>
       <Link href="/games">← All games</Link>
     </div>
