@@ -1,9 +1,12 @@
 import Link from "next/link";
-import { APP_NAME, CURRENCY, MIN_WITHDRAW, DEMO_USER, DEMO_ADMIN } from "../config";
+import { APP_NAME, CURRENCY, MIN_WITHDRAW } from "../config";
 import { GAMES } from "../lib/games";
 import GameCard from "../components/GameCard";
 import Banner from "../components/Banner";
 
+// Home page order: Banner, Hero, Popular Games, then How it works LAST.
+// No Demo Mode card and no Admin Panel link on the home page — the Admin
+// Panel is reachable only from the hamburger menu (Navbar drawer).
 export default function Home() {
   return (
     <div>
@@ -30,6 +33,16 @@ export default function Home() {
         </div>
       </div>
 
+      <div className="section-head">
+        <h2>Popular Games ({GAMES.length})</h2>
+        <Link href="/games" className="muted">View all →</Link>
+      </div>
+      <div className="grid grid-games">
+        {GAMES.map((g, i) => (
+          <GameCard key={g.slug} g={g} index={i} />
+        ))}
+      </div>
+
       <div className="card">
         <h2>How it works</h2>
         <ol className="steps">
@@ -42,32 +55,6 @@ export default function Home() {
             <strong>Withdraw</strong><span className="muted"> — minimum {CURRENCY}{MIN_WITHDRAW}. Pick bKash / Nagad / Rocket, enter your number, submit. Admin sends the money manually.</span>
           </li>
         </ol>
-      </div>
-
-      <div className="section-head">
-        <h2>Popular Games ({GAMES.length})</h2>
-        <Link href="/games" className="muted">View all </Link>
-      </div>
-      <div className="grid grid-games">
-        {GAMES.map((g, i) => (
-          <GameCard key={g.slug} g={g} index={i} />
-        ))}
-      </div>
-
-      <div className="card">
-        <h2>Demo Mode — try it now, no setup</h2>
-        <p className="muted">
-          Supabase is not configured yet, so the app runs in Demo Mode
-          (data saved in your browser only).
-        </p>
-        <p>
-          Player login: <strong>{DEMO_USER.email}</strong> /{" "}
-          <strong>{DEMO_USER.password}</strong>
-          <br />
-          Admin login: <strong>{DEMO_ADMIN.email}</strong> /{" "}
-          <strong>{DEMO_ADMIN.password}</strong>
-        </p>
-        <Link href="/admin" className="btn btn-gold">Open Admin Panel</Link>
       </div>
     </div>
   );
