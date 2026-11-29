@@ -47,17 +47,18 @@ Minimum bet per game: ৳10. Minimum Add Money: ৳50. Minimum Withdraw: **৳25
 
 ```js
 export const ADMIN_PAYMENT_NUMBERS = {
-  bkash: "01900-000000",   // ← put your real bKash number here
+  bkash: "01616567996",    // ← real bKash number (set 2026-11-30)
   nagad: "01900-000000",   // ← your real Nagad number
   rocket: "01900-000000",  // ← your real Rocket number
 };
-export const PAYMENT_NUMBERS_ARE_REAL = false; // set to true when real
+export const PAYMENT_NUMBERS_ARE_REAL = false; // set to true when ALL are real
 export const MIN_WITHDRAW = 250; // change the withdraw limit here
 export const MIN_ADD = 50;
 ```
 
-Right now all three numbers are the demo number **01900-000000** and the
-UI shows a “DEMO NUMBER” badge next to them.
+bKash now shows the real number **01616567996** with an "OFFICIAL NUMBER"
+badge. Nagad / Rocket are still the demo number **01900-000000** and the
+UI shows a "DEMO NUMBER" badge next to them.
 
 ## Run locally
 

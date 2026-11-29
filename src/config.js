@@ -3,18 +3,25 @@
 // This is the ONLY file you need to edit for those settings.
 // ============================================================
 
-// DEMO payment numbers — users send money to these numbers
-// when they use Add Money. Replace with your real bKash / Nagad /
-// Rocket numbers before going live. The UI labels them DEMO
-// while they are still the demo values below.
+// Admin payment numbers — users send money to these numbers
+// when they use Add Money.
+// bKash is now the owner's REAL number (given 2026-11-30).
+// Nagad / Rocket are still the DEMO placeholder — replace them
+// with real numbers the same way when ready.
 export const ADMIN_PAYMENT_NUMBERS = {
-  bkash: "01900-000000",
+  bkash: "01616567996",
   nagad: "01900-000000",
   rocket: "01900-000000",
 };
 
-// Set to true once the numbers above are your REAL numbers,
-// so the UI stops showing the "DEMO NUMBER" label.
+// Demo placeholder number. Any method still showing this is DEMO;
+// the Add Money page labels each method on its own number.
+export const DEMO_PAYMENT_NUMBER = "01900-000000";
+export function isDemoNumber(number) {
+  return (number || "").trim() === DEMO_PAYMENT_NUMBER;
+}
+
+// Set to true once ALL numbers above are your REAL numbers.
 export const PAYMENT_NUMBERS_ARE_REAL = false;
 
 // Minimum amounts (in Taka, ৳)

@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { ADMIN_PAYMENT_NUMBERS, PAYMENT_NUMBERS_ARE_REAL, MIN_ADD, CURRENCY } from "../../config";
+import { ADMIN_PAYMENT_NUMBERS, isDemoNumber, MIN_ADD, CURRENCY } from "../../config";
 import { getCurrentUser, createDeposit, getDeposits, seedDemoData } from "../../lib/store";
 import { notifyAdminRequest } from "../../lib/notify";
 import { supabase, isSupabaseConfigured } from "../../lib/supabase";
@@ -77,8 +77,10 @@ export default function AddMoneyPage() {
           Send money to this {METHODS.find((m) => m.id === method).name} number:
         </p>
         <div className="balance">{number}</div>
-        {!PAYMENT_NUMBERS_ARE_REAL && (
+        {isDemoNumber(number) ? (
           <p><span className="badge">DEMO NUMBER</span> <span className="muted">Change it in src/config.js (ADMIN_PAYMENT_NUMBERS).</span></p>
+        ) : (
+          <p><span className="badge badge-green">OFFICIAL NUMBER</span> <span className="muted">Send Money to this number.</span></p>
         )}
         <form onSubmit={submit}>
           <label>Amount ({CURRENCY}) — minimum {CURRENCY}{MIN_ADD}</label>
