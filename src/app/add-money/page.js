@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ADMIN_PAYMENT_NUMBERS, PAYMENT_NUMBERS_ARE_REAL, MIN_ADD, CURRENCY } from "../../config";
 import { getCurrentUser, createDeposit, getDeposits, seedDemoData } from "../../lib/store";
+import { notifyAdminRequest } from "../../lib/notify";
 import { supabase, isSupabaseConfigured } from "../../lib/supabase";
 
 const METHODS = [
@@ -35,6 +36,7 @@ export default function AddMoneyPage() {
     if (!amt || amt < MIN_ADD) { setErr(`Minimum Add Money is ${CURRENCY}${MIN_ADD}.`); return; }
     if (!trxid.trim()) { setErr("Please enter your TrxID (transaction ID)."); return; }
     createDeposit({ userId: user.id, method, amount: amt, trxid: trxid.trim() });
+    notifyAdminRequest("Add Money", user.email, amt);
     if (isSupabaseConfigured) {
       await supabase.from("deposits").insert({ user_id: user.id, method, amount: amt, trxid: trxid.trim(), status: "pending" }).then(() => {});
     }

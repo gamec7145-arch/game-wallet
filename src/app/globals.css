@@ -351,3 +351,81 @@ a { color: #f5c518; }
   .rn-logo-text { font-size: 23px; }
   .rn-logo-mark { width: 34px; height: 34px; font-size: 19px; }
 }
+
+/* ---- RN777 App Install section (before How it works) ---- */
+.app-install { background: linear-gradient(135deg, #1e1b4b, #0f172a 60%, #3b0764); border: 1px solid #f5c51844; overflow: hidden; }
+.app-install-inner { display: flex; gap: 20px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+.app-install-text { flex: 1; min-width: 240px; }
+.app-install-pill { display: inline-block; background: rgba(255,255,255,.14); border: 1px solid #ffffff33; color: #fff; font-size: 12px; font-weight: 800; letter-spacing: 2px; padding: 6px 14px; border-radius: 999px; }
+.app-install-text h2 { font-size: 28px; line-height: 1.25; margin: 12px 0 8px; color: #fff; }
+.app-install-btn { font-size: 18px; padding: 12px 28px; }
+.app-install-help { background: rgba(0,0,0,.4); border: 1px solid #334155; border-radius: 10px; padding: 12px; margin-top: 12px; }
+.app-install-phone { flex-shrink: 0; }
+.phone-mock { width: 170px; height: 300px; background: #0b0d18; border: 6px solid #1e293b; border-radius: 28px; padding: 14px 10px; box-shadow: 0 16px 40px rgba(0,0,0,.6); transform: rotate(3deg); }
+.phone-notch { width: 70px; height: 8px; background: #1e293b; border-radius: 999px; margin: 0 auto 18px; }
+.phone-screen { text-align: center; }
+.phone-logo { font-size: 26px; font-weight: 900; font-style: italic; color: #fff; letter-spacing: -1px; }
+.phone-logo span { color: #f5c518; }
+.phone-tag { color: #94a3b8; font-size: 12px; margin: 6px 0 18px; }
+.phone-install { background: linear-gradient(180deg, #ef4444, #b91c1c); color: #fff; font-weight: 800; padding: 10px; border-radius: 999px; font-size: 14px; }
+.phone-games { display: flex; gap: 6px; margin-top: 16px; justify-content: center; flex-wrap: wrap; }
+.phone-games span { background: #1e293b; border: 1px solid #334155; color: #fde68a; font-size: 11px; font-weight: 800; padding: 5px 8px; border-radius: 999px; }
+
+/* ---- Notification toggle + inbox ---- */
+.notif-box { background: rgba(0,0,0,.35); border: 1px solid #334155; border-radius: 12px; padding: 14px; margin-top: 16px; }
+.notif-compact { margin-top: 16px; }
+.notif-row { display: flex; gap: 14px; align-items: center; justify-content: space-between; }
+.notif-toggle { display: flex; align-items: center; gap: 8px; background: #475569; border: none; border-radius: 999px; padding: 6px 12px 6px 6px; cursor: pointer; color: #fff; font-weight: 800; flex-shrink: 0; }
+.notif-toggle.on { background: #16a34a; }
+.notif-knob { width: 26px; height: 26px; border-radius: 50%; background: #fff; display: inline-block; }
+.notif-label { font-size: 14px; }
+.notif-inbox { margin-top: 12px; border-top: 1px solid #334155; padding-top: 10px; display: flex; flex-direction: column; gap: 8px; }
+.notif-item { background: #1e293b; border-radius: 8px; padding: 8px 10px; font-size: 14px; }
+
+/* ---- Ludo King style ---- */
+.ludo-king-card { background: linear-gradient(180deg, #14213d, #0b0f1c); }
+.ludo-scoreboard { display: flex; gap: 8px; align-items: stretch; margin: 12px 0; }
+.ludo-player { flex: 1; display: flex; gap: 10px; align-items: center; background: #1e293b; border: 2px solid #334155; border-radius: 12px; padding: 10px; }
+.ludo-player.turn-active { border-color: #f5c518; box-shadow: 0 0 16px rgba(245,197,24,.35); background: #26304a; }
+.ludo-avatar { width: 44px; height: 44px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 900; color: #fff; flex-shrink: 0; border: 3px solid #fff; box-shadow: 0 4px 10px rgba(0,0,0,.5); }
+.avatar-red { background: radial-gradient(circle at 35% 30%, #fca5a5, #dc2626 60%, #7f1d1d); }
+.avatar-blue { background: radial-gradient(circle at 35% 30%, #93c5fd, #2563eb 60%, #1e3a8a); }
+.ludo-turn-dot { margin-left: auto; background: #f5c518; color: #1a1005; font-size: 10px; font-weight: 900; padding: 4px 8px; border-radius: 999px; white-space: nowrap; animation: badgePulse 1.4s infinite; }
+.blue-dot { background: #60a5fa; color: #0b1220; }
+.ludo-vs { display: flex; align-items: center; font-weight: 900; color: #f5c518; font-size: 14px; }
+.ludo-board-frame { background: linear-gradient(135deg, #b45309, #78350f); padding: 8px; border-radius: 18px; box-shadow: 0 12px 30px rgba(0,0,0,.55), inset 0 0 0 2px #f5c51855; max-width: 380px; margin: 0 auto; }
+.ludo-board-frame .ludo-board { background: #fff; padding: 4px; margin: 0; max-width: none; border-radius: 12px; }
+.ludo-cell { background: #fef3c7; }
+.ludo-home-red { background: linear-gradient(135deg, #fca5a5, #ef4444) !important; }
+.ludo-home-blue { background: linear-gradient(135deg, #93c5fd, #2563eb) !important; }
+.ludo-start-red { background: #dc2626 !important; }
+.ludo-start-blue { background: #2563eb !important; }
+.ludo-safe-star { color: #fff; font-size: 15px; text-shadow: 0 1px 3px rgba(0,0,0,.6); }
+.ludo-center { background: conic-gradient(from 45deg, #dc2626 0 90deg, #f5c518 90deg 180deg, #2563eb 180deg 270deg, #16a34a 270deg 360deg) !important; display: flex; align-items: center; justify-content: center; }
+.ludo-win-star { color: #fff; font-size: 18px; text-shadow: 0 2px 6px rgba(0,0,0,.7); }
+.ludo-token { width: 30px; height: 30px; box-shadow: 0 3px 8px rgba(0,0,0,.5), inset 0 -3px 6px rgba(0,0,0,.35), inset 0 3px 6px rgba(255,255,255,.4); }
+.token-red { background: radial-gradient(circle at 35% 30%, #fca5a5, #dc2626 55%, #991b1b); }
+.token-blue { background: radial-gradient(circle at 35% 30%, #93c5fd, #2563eb 55%, #1e40af); }
+.token-dot { display: block; width: 10px; height: 10px; border-radius: 50%; background: rgba(255,255,255,.9); margin: 0 auto; box-shadow: 0 0 0 2px rgba(0,0,0,.2); }
+.token-movable { animation: winPop .5s infinite alternate; box-shadow: 0 0 0 3px #4ade80, 0 0 16px #4ade80; }
+.ludo-base { background: #1e293b; border: 1px solid #334155; border-radius: 10px; padding: 10px; flex: 1; }
+.ludo-base-red { border-left: 4px solid #dc2626; }
+.ludo-base-blue { border-left: 4px solid #2563eb; }
+.ludo-base-label { font-size: 11px; font-weight: 900; letter-spacing: 1px; color: #94a3b8; }
+.ludo-base-empty { color: #475569; font-size: 20px; }
+.ludo-dice-3d { width: 56px; height: 56px; background: linear-gradient(145deg, #fff, #e2e8f0); border-radius: 12px; display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(3, 1fr); padding: 9px; box-shadow: 0 6px 14px rgba(0,0,0,.5), inset 0 -3px 6px rgba(0,0,0,.15); flex-shrink: 0; }
+.ludo-dice-3d .pip { display: flex; align-items: center; justify-content: center; }
+.ludo-dice-3d .pip.on::after { content: ""; width: 10px; height: 10px; border-radius: 50%; background: #111827; display: block; }
+.ludo-roll-btn { font-size: 18px; padding: 12px 26px; }
+@media (max-width: 600px) { .ludo-scoreboard { flex-direction: column; } .ludo-vs { justify-content: center; } }
+
+/* ---- Carrom Pool style ---- */
+.carrom-pool-card { background: linear-gradient(180deg, #1c1410, #0b0f1c); }
+.carrom-board-frame { background: linear-gradient(135deg, #5b3413, #3a1f08); padding: 10px; border-radius: 18px; box-shadow: 0 14px 34px rgba(0,0,0,.6), inset 0 0 0 2px #f5c51855; max-width: 380px; margin: 0 auto 14px; }
+.carrom-coin-dot { width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 22px; flex-shrink: 0; border: 2px solid #92400e; box-shadow: 0 3px 8px rgba(0,0,0,.5); }
+.coin-white { background: radial-gradient(circle at 35% 30%, #fff, #e2e8f0); color: #0f172a; }
+.coin-black { background: radial-gradient(circle at 35% 30%, #475569, #020617); color: #f8fafc; }
+.carrom-power { height: 10px; background: #1e293b; border-radius: 999px; overflow: hidden; margin: 2px 0 6px; }
+.carrom-power-fill { height: 100%; border-radius: 999px; transition: width .15s ease; }
+.carrom-flick-btn { font-size: 18px; padding: 12px 28px; width: 100%; }
+@media (max-width: 600px) { .app-install-text h2 { font-size: 22px; } .phone-mock { transform: rotate(0); width: 150px; height: 270px; } }

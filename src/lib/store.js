@@ -34,7 +34,22 @@ function uid() {
 
 export function seedDemoData() {
   if (typeof window === "undefined") return;
-  if (!read(KEYS.users, null)) {
+  const existing = read(KEYS.users, null);
+  // Migration: signup bonus removed (2026-11-30) — new balance is 0.
+  // If the old demo player still sits at exactly 500 and never played /
+  // never deposited, reset it to 0 so the old bonus does not linger.
+  if (existing) {
+    const games = read(KEYS.games, []);
+    const deposits = read(KEYS.deposits, []);
+    if (games.length === 0 && deposits.length === 0) {
+      const fixed = existing.map((u) =>
+        u.id === "demo-user" && u.balance === 500 ? { ...u, balance: 0 } : u
+      );
+      if (JSON.stringify(fixed) !== JSON.stringify(existing)) write(KEYS.users, fixed);
+    }
+    return;
+  }
+  if (!existing) {
     write(KEYS.users, [
       {
         id: "demo-user",

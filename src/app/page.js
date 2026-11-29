@@ -3,6 +3,7 @@ import { APP_NAME, CURRENCY, MIN_WITHDRAW } from "../config";
 import { GAMES } from "../lib/games";
 import GameCard from "../components/GameCard";
 import Banner from "../components/Banner";
+import AppInstall from "../components/AppInstall";
 
 // Home page order: Banner, Hero, Popular Games, then How it works LAST.
 // No Demo Mode card and no Admin Panel link on the home page — the Admin
@@ -42,6 +43,8 @@ export default function Home() {
           <GameCard key={g.slug} g={g} index={i} />
         ))}
       </div>
+
+      <AppInstall />
 
       <div className="card">
         <h2>How it works</h2>

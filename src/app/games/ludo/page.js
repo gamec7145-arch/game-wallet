@@ -18,6 +18,19 @@ const START = { red: 0, blue: 16 };
 const HOME = { red: [[1, 1], [2, 2], [3, 3]], blue: [[7, 7], [6, 6], [5, 5]] };
 const SAFE = new Set([0, 16]);
 
+// 3D dice face with real pips (like Ludo King), not just a number.
+const DICE_PIPS = { 1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8] };
+function DiceFace({ value, rolling }) {
+  const pips = DICE_PIPS[value] || [];
+  return (
+    <div className={`ludo-dice-3d ${rolling ? "dice-rolling" : ""}`} aria-label={value ? `Dice ${value}` : "Dice"}>
+      {Array.from({ length: 9 }, (_, i) => (
+        <span key={i} className={pips.includes(i) ? "pip on" : "pip"} />
+      ))}
+    </div>
+  );
+}
+
 function cellOf(player, steps) {
   if (steps < 0) return null;
   if (steps <= 31) return PATH[(START[player] + steps) % 32];
@@ -164,48 +177,78 @@ export default function LudoPage() {
     if (c) { const k = `${c[0]}-${c[1]}`; (cellTokens[k] = cellTokens[k] || []).push({ p, i }); }
   }));
 
+  const redHome = tokens.red.filter((s) => s === 35).length;
+  const blueHome = tokens.blue.filter((s) => s === 35).length;
   return (
     <div>
-      <div className="card">
-        <h1> Ludo — {mode === "bot" ? `Pot ${CURRENCY}${potRef.current}` : "Fun Match"}</h1>
-        <p className="muted"> You (Red) vs  {mode === "bot" ? "Computer (Blue)" : "Friend (Blue)"} · Balance: {CURRENCY}{balance}</p>
-        <div className="ludo-board">
-          {Array.from({ length: 81 }, (_, n) => {
-            const r = Math.floor(n / 9), c = n % 9;
-            const onPath = PATH.some(([pr, pc]) => pr === r && pc === c);
-            const isHome = (r === 1 && c === 1) || (r === 2 && c === 2) || (r === 3 && c === 3) || (r === 7 && c === 7) || (r === 6 && c === 6) || (r === 5 && c === 5);
-            const isCenter = r === 4 && c === 4;
-            const k = `${r}-${c}`;
-            return (
-              <div key={n} className={`ludo-cell ${onPath ? "ludo-path" : ""} ${isHome ? "ludo-home" : ""} ${isCenter ? "ludo-center" : ""}`}>
-                {isCenter ? "WIN" : (cellTokens[k] || []).map(({ p, i }) => (
-                  <button key={`${p}${i}`} type="button" onClick={() => onTokenClick(p, i)}
-                    className={`ludo-token ${p === "red" ? "token-red" : "token-blue"} ${movable.includes(i) && turn === p ? "token-movable" : ""}`}>
-                    {i + 1}
-                  </button>
-                ))}
-              </div>
-            );
-          })}
+      <div className="card ludo-king-card">
+        <h1>Ludo King Style — {mode === "bot" ? `Pot ${CURRENCY}${potRef.current}` : "Fun Match"}</h1>
+        <p className="muted">Balance: {CURRENCY}{balance} · Winner takes the pot</p>
+        <div className="ludo-scoreboard">
+          <div className={`ludo-player ${turn === "red" && !winner ? "turn-active" : ""}`}>
+            <span className="ludo-avatar avatar-red">YOU</span>
+            <div><strong>You · Red</strong><span className="muted" style={{ display: "block", fontSize: 12 }}>{redHome}/2 home · Base: {tokens.red.filter((s) => s === -1).length}</span></div>
+            {turn === "red" && !winner && <span className="ludo-turn-dot">YOUR TURN</span>}
+          </div>
+          <div className="ludo-vs">VS</div>
+          <div className={`ludo-player ${turn === "blue" && !winner ? "turn-active" : ""}`}>
+            <span className="ludo-avatar avatar-blue">{mode === "bot" ? "CPU" : "FRND"}</span>
+            <div><strong>{mode === "bot" ? "Computer" : "Friend"} · Blue</strong><span className="muted" style={{ display: "block", fontSize: 12 }}>{blueHome}/2 home · Base: {tokens.blue.filter((s) => s === -1).length}</span></div>
+            {turn === "blue" && !winner && <span className="ludo-turn-dot blue-dot">RIVAL TURN</span>}
+          </div>
+        </div>
+        <div className="ludo-board-frame">
+          <div className="ludo-board">
+            {Array.from({ length: 81 }, (_, n) => {
+              const r = Math.floor(n / 9), c = n % 9;
+              const pathIdx = PATH.findIndex(([pr, pc]) => pr === r && pc === c);
+              const onPath = pathIdx >= 0;
+              const isRedHome = (r === 1 && c === 1) || (r === 2 && c === 2) || (r === 3 && c === 3);
+              const isBlueHome = (r === 7 && c === 7) || (r === 6 && c === 6) || (r === 5 && c === 5);
+              const isCenter = r === 4 && c === 4;
+              const isRedStart = r === 0 && c === 0;
+              const isBlueStart = r === 8 && c === 8;
+              const isSafe = isRedStart || isBlueStart;
+              const k = `${r}-${c}`;
+              return (
+                <div key={n} className={`ludo-cell ${onPath ? "ludo-path" : ""} ${isRedHome ? "ludo-home-red" : ""} ${isBlueHome ? "ludo-home-blue" : ""} ${isCenter ? "ludo-center" : ""} ${isRedStart ? "ludo-start-red" : ""} ${isBlueStart ? "ludo-start-blue" : ""}`}>
+                  {isCenter ? <span className="ludo-win-star">★</span> : isSafe ? <span className="ludo-safe-star">★</span> : (cellTokens[k] || []).map(({ p, i }) => (
+                    <button key={`${p}${i}`} type="button" onClick={() => onTokenClick(p, i)}
+                      className={`ludo-token ${p === "red" ? "token-red" : "token-blue"} ${movable.includes(i) && turn === p ? "token-movable" : ""}`} aria-label={`${p} token ${i + 1}`}>
+                      <span className="token-dot" />
+                    </button>
+                  ))}
+                </div>
+              );
+            })}
+          </div>
         </div>
         <div className="ludo-base-row">
-          <div className="ludo-base"> Base: {tokens.red.map((s, i) => s === -1 ? (
-            <button key={i} type="button" onClick={() => onTokenClick("red", i)} className={`ludo-token token-red ${movable.includes(i) && turn === "red" ? "token-movable" : ""}`}>{i + 1}</button>
-          ) : null)}</div>
-          <div className="ludo-base"> Base: {tokens.blue.map((s, i) => s === -1 ? (
-            <button key={i} type="button" onClick={() => onTokenClick("blue", i)} className={`ludo-token token-blue ${movable.includes(i) && turn === "blue" ? "token-movable" : ""}`}>{i + 1}</button>
-          ) : null)}</div>
+          <div className="ludo-base ludo-base-red">
+            <span className="ludo-base-label">YOUR BASE</span>
+            {tokens.red.map((s, i) => s === -1 ? (
+              <button key={i} type="button" onClick={() => onTokenClick("red", i)} className={`ludo-token token-red ${movable.includes(i) && turn === "red" ? "token-movable" : ""}`}><span className="token-dot" /></button>
+            ) : <span key={i} className="ludo-base-empty">·</span>)}
+            <span className="muted" style={{ fontSize: 12 }}>6 pele ber hobe</span>
+          </div>
+          <div className="ludo-base ludo-base-blue">
+            <span className="ludo-base-label">RIVAL BASE</span>
+            {tokens.blue.map((s, i) => s === -1 ? (
+              <button key={i} type="button" onClick={() => onTokenClick("blue", i)} className={`ludo-token token-blue ${movable.includes(i) && turn === "blue" ? "token-movable" : ""}`}><span className="token-dot" /></button>
+            ) : <span key={i} className="ludo-base-empty">·</span>)}
+          </div>
         </div>
         <div className="ludo-controls">
-          <span className="ludo-dice">{dice ? ` ${dice}` : ""}</span>
-          <button type="button" className="btn" disabled={rolling || movable.length > 0 || turn !== "red" || winner} onClick={() => rollDice("red")}>
+          <DiceFace value={dice} rolling={rolling} />
+          <button type="button" className="btn ludo-roll-btn" disabled={rolling || movable.length > 0 || turn !== "red" || winner} onClick={() => rollDice("red")}>
             {turn === "red" ? "ROLL DICE" : "Blue's turn…"}
           </button>
+          <span className="muted" style={{ fontSize: 13 }}>{movable.length > 0 ? "Glowing token-e tap korun" : dice ? `Rolled ${dice}` : "Dice roll korun"}</span>
         </div>
         {msg && <p className="result">{msg}</p>}
         {winner && <button type="button" className="btn" onClick={() => setStarted(false)}>Play Again</button>}
       </div>
-      <Link href="/games"> All games</Link>
+      <Link href="/games">All games</Link>
     </div>
   );
 }

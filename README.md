@@ -18,8 +18,8 @@ accounts, balances, requests and game history are saved in the browser
 | Player | `demo@demo.com` | `demo123` |
 | Admin | `admin@demo.com` | `admin123` |
 
-New sign-ups get a ৳500 demo starting balance so games can be tried
-immediately (change it in `src/config.js` — `DEMO_STARTING_BALANCE`).
+New sign-ups start with balance ৳0 — no signup bonus. Add Money first to play
+(change it in `src/config.js` — `DEMO_STARTING_BALANCE`).
 
 ## The 10 games
 

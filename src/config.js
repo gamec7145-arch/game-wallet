@@ -21,10 +21,10 @@ export const PAYMENT_NUMBERS_ARE_REAL = false;
 export const MIN_ADD = 50; // minimum Add Money amount
 export const MIN_WITHDRAW = 250; // minimum Withdraw amount — user asked for 250
 
-// Starting balance given to a brand-new demo account so the
-// games can be tried immediately without waiting for approval.
-// Set to 0 if you do not want a demo starting balance.
-export const DEMO_STARTING_BALANCE = 500;
+// Starting balance for a brand-new account.
+// User asked: sign up korlei 500 add hobe na — balance thakbe 0.
+// New users start at 0 and must Add Money first.
+export const DEMO_STARTING_BALANCE = 0;
 
 // Demo admin login (Demo Mode only — Supabase mode uses real auth).
 export const DEMO_ADMIN = { email: "admin@demo.com", password: "admin123" };

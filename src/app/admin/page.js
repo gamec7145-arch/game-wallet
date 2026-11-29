@@ -1,7 +1,9 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { CURRENCY, isDesignatedAdmin } from "../../config";
+import NotificationSettings from "../../components/NotificationSettings";
+import { notifyBonus, notifyDepositApproved, notifyWithdrawalApproved, notifyAdminRequest } from "../../lib/notify";
 import {
   seedDemoData, getSession, getCurrentUser, signInDemo,
   getDeposits, getWithdrawals, getGameHistory, getAllUsers,
@@ -41,12 +43,37 @@ export default function AdminPage() {
     setGames(getGameHistory());
   }
 
+  const prevPendingRef = useRef(0);
   useEffect(() => {
     seedDemoData();
     const s = getSession();
     setSession(s);
     setLoaded(true);
-    if (s && isDesignatedAdmin(s.email)) refreshAll();
+    if (s && isDesignatedAdmin(s.email)) {
+      refreshAll();
+      prevPendingRef.current = getDeposits().filter((d) => d.status === "pending").length + getWithdrawals().filter((w) => w.status === "pending").length;
+    }
+    // Poll while Admin Panel is open: a new Add Money / Withdraw request
+    // arriving notifies the admin instantly (if Notifications are ON).
+    const t = setInterval(() => {
+      const cur = getSession();
+      if (!cur || !isDesignatedAdmin(cur.email)) return;
+      const deps = getDeposits();
+      const withs = getWithdrawals();
+      const pending = deps.filter((d) => d.status === "pending").length + withs.filter((w) => w.status === "pending").length;
+      if (pending > prevPendingRef.current) {
+        const newDep = deps.find((d) => d.status === "pending");
+        const newWith = withs.find((w) => w.status === "pending");
+        const item = newDep || newWith;
+        const users = getAllUsers();
+        const who = users.find((u) => u.id === item?.userId)?.email || "A user";
+        notifyAdminRequest(newDep ? "Add Money" : "Withdraw", who, item?.amount || 0);
+      }
+      prevPendingRef.current = pending;
+      refreshAll();
+    }, 8000);
+    return () => clearInterval(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   function login(e) {
@@ -61,13 +88,17 @@ export default function AdminPage() {
   }
 
   function handleDeposit(id, status) {
+    const item = getDeposits().find((d) => d.id === id);
     setDepositStatus(id, status);
+    if (status === "approved" && item) notifyDepositApproved(item.amount);
     setNotice(`Deposit ${status}. ${status === "approved" ? "Amount added to user balance." : ""}`);
     refreshAll();
   }
 
   function handleWithdrawal(id, status) {
+    const item = getWithdrawals().find((w) => w.id === id);
     setWithdrawalStatus(id, status);
+    if (status === "approved" && item) notifyWithdrawalApproved(item.amount);
     setNotice(`Withdrawal ${status}. ${status === "rejected" ? "Amount refunded to user." : "Send the money manually to the user's number."}`);
     refreshAll();
   }
@@ -94,6 +125,7 @@ export default function AdminPage() {
     const amt = Number(addAmount);
     if (!amt || amt <= 0) { setNotice("Enter an amount greater than 0."); return; }
     const updated = adjustBalance(selectedUser.id, amt);
+    notifyBonus(amt);
     const fresh = getAllUsers().find((u) => u.id === selectedUser.id);
     setSelectedUser(fresh || { ...selectedUser, balance: updated });
     setNotice(`Added ${CURRENCY}${amt} to ${selectedUser.email}. New balance: ${CURRENCY}${fresh?.balance ?? updated}.`);
@@ -139,6 +171,12 @@ export default function AdminPage() {
           <strong>{users.length}</strong>
         </p>
         {notice && <p className="win">{notice}</p>}
+      </div>
+
+      <div className="card">
+        <h2>Notifications</h2>
+        <NotificationSettings />
+        <p className="muted" style={{ margin: "8px 0 0" }}>ON thakle notun Add Money / Withdraw request ashle shathe shathe phone-e notification ashbe.</p>
       </div>
 
       <div className="card">

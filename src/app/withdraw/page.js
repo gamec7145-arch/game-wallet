@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { MIN_WITHDRAW, CURRENCY } from "../../config";
 import { getCurrentUser, createWithdrawal, getWithdrawals, seedDemoData } from "../../lib/store";
+import { notifyAdminRequest } from "../../lib/notify";
 import { supabase, isSupabaseConfigured } from "../../lib/supabase";
 
 const METHODS = [
@@ -40,6 +41,7 @@ export default function WithdrawPage() {
     if (amt > (user.balance || 0)) { setErr("Not enough balance."); return; }
     const res = createWithdrawal({ userId: user.id, method, amount: amt, number: number.trim() });
     if (res.error) { setErr(res.error); return; }
+    notifyAdminRequest("Withdraw", user.email, amt);
     if (isSupabaseConfigured) {
       await supabase.from("withdrawals").insert({ user_id: user.id, method, amount: amt, number: number.trim(), status: "pending" }).then(() => {});
     }

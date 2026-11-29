@@ -1,11 +1,13 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { CURRENCY } from "../../config";
 import {
   getCurrentUser, getDeposits, getWithdrawals, getGameHistory, seedDemoData,
 } from "../../lib/store";
+import NotificationSettings from "../../components/NotificationSettings";
+import { notifyBonus, notifyDepositApproved } from "../../lib/notify";
 
 function statusBadge(s) {
   const cls = s === "approved" ? "badge-green" : s === "rejected" ? "badge-red" : "badge";
@@ -20,16 +22,43 @@ export default function AccountPage() {
   const [withdrawals, setWithdrawals] = useState([]);
   const [games, setGames] = useState([]);
 
+  const prevBalRef = useRef(null);
+  const prevDepRef = useRef({});
   useEffect(() => {
     seedDemoData();
     const u = getCurrentUser();
     setUser(u);
     setLoaded(true);
     if (u) {
+      prevBalRef.current = u.balance ?? 0;
       setDeposits(getDeposits(u.id));
       setWithdrawals(getWithdrawals(u.id));
       setGames(getGameHistory(u.id));
+      getDeposits(u.id).forEach((d) => { prevDepRef.current[d.id] = d.status; });
     }
+    // Poll while the page is open: if admin adds money / approves a
+    // deposit (bonus), notify instantly (if Notifications are ON).
+    const t = setInterval(() => {
+      const cur = getCurrentUser();
+      if (!cur) return;
+      const prevBal = prevBalRef.current;
+      if (prevBal !== null && (cur.balance ?? 0) > prevBal) {
+        notifyBonus((cur.balance ?? 0) - prevBal);
+      }
+      prevBalRef.current = cur.balance ?? 0;
+      const deps = getDeposits(cur.id);
+      deps.forEach((d) => {
+        if (prevDepRef.current[d.id] === "pending" && d.status === "approved") {
+          notifyDepositApproved(d.amount);
+        }
+        prevDepRef.current[d.id] = d.status;
+      });
+      setUser(cur);
+      setDeposits(deps);
+      setWithdrawals(getWithdrawals(cur.id));
+      setGames(getGameHistory(cur.id));
+    }, 8000);
+    return () => clearInterval(t);
   }, []);
 
   if (!loaded) return <p>Loading…</p>;
@@ -58,6 +87,11 @@ export default function AccountPage() {
         <Link href="/add-money" className="btn">+ Add Money</Link>
         <Link href="/withdraw" className="btn btn-gold">Withdraw Money</Link>
         <Link href="/games" className="btn btn-secondary">Play Games</Link>
+      </div>
+
+      <div className="card">
+        <h2>Notifications</h2>
+        <NotificationSettings />
       </div>
 
       <div className="card">

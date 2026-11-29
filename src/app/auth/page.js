@@ -39,7 +39,7 @@ export default function AuthPage() {
         return;
       }
       if (mode === "signup") {
-        await supabase.from("profiles").upsert({ email, phone, balance: 500 });
+        await supabase.from("profiles").upsert({ email, phone, balance: 0 });
         signUpDemo({ email, phone, password });
       } else {
         signInDemo({ email, password }) ||

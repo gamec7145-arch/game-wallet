@@ -1,0 +1,19 @@
+{
+  "background_color": "#07080f",
+  "description": "RN777: add money via bKash/Nagad/Rocket, play games with your balance, withdraw winnings.",
+  "display": "standalone",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ],
+  "name": "RN777 \u2014 Play, Win, Withdraw",
+  "orientation": "portrait",
+  "scope": "/",
+  "short_name": "RN777",
+  "start_url": "/",
+  "theme_color": "#07080f"
+}

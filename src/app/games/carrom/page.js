@@ -50,28 +50,88 @@ export default function CarromPage() {
     const c = canvasRef.current;
     if (!c) return;
     const ctx = c.getContext("2d");
+    const CX = SIZE / 2;
     ctx.clearRect(0, 0, SIZE, SIZE);
-    ctx.fillStyle = "#d9a066";
-    ctx.fillRect(0, 0, SIZE, SIZE);
-    ctx.strokeStyle = "#8b5a2b"; ctx.lineWidth = 4;
-    ctx.strokeRect(MARGIN, MARGIN, SIZE - 2 * MARGIN, SIZE - 2 * MARGIN);
-    ctx.beginPath(); ctx.arc(SIZE / 2, SIZE / 2, 45, 0, Math.PI * 2); ctx.stroke();
-    ctx.beginPath(); ctx.arc(SIZE / 2, SIZE / 2, 12, 0, Math.PI * 2); ctx.fillStyle = "#e11d48"; ctx.fill();
-    POCKETS.forEach(([x, y]) => { ctx.beginPath(); ctx.arc(x, y, 18, 0, Math.PI * 2); ctx.fillStyle = "#111"; ctx.fill(); });
-    coinsRef.current.forEach((coin) => {
-      ctx.beginPath(); ctx.arc(coin.x, coin.y, coin.r, 0, Math.PI * 2);
-      ctx.fillStyle = coin.color === "white" ? "#f8fafc" : coin.color === "black" ? "#1f2937" : "#dc2626";
-      ctx.fill(); ctx.strokeStyle = "#92400e"; ctx.lineWidth = 1.5; ctx.stroke();
+    // --- Carrom Pool style wooden board ---
+    // Outer dark wood frame
+    const frame = ctx.createLinearGradient(0, 0, SIZE, SIZE);
+    frame.addColorStop(0, "#5b3413"); frame.addColorStop(0.5, "#7c4a1e"); frame.addColorStop(1, "#4a2a0e");
+    ctx.fillStyle = frame; ctx.fillRect(0, 0, SIZE, SIZE);
+    // Inner light plywood with grain
+    const wood = ctx.createLinearGradient(0, MARGIN, 0, SIZE - MARGIN);
+    wood.addColorStop(0, "#eec27a"); wood.addColorStop(0.5, "#e0aa5e"); wood.addColorStop(1, "#d69a4a");
+    ctx.fillStyle = wood; ctx.fillRect(MARGIN, MARGIN, SIZE - 2 * MARGIN, SIZE - 2 * MARGIN);
+    ctx.strokeStyle = "rgba(120,72,20,.25)"; ctx.lineWidth = 1;
+    for (let y = MARGIN + 14; y < SIZE - MARGIN; y += 22) { ctx.beginPath(); ctx.moveTo(MARGIN, y); ctx.lineTo(SIZE - MARGIN, y + 6); ctx.stroke(); }
+    // Gold border + playing boundary
+    ctx.strokeStyle = "#f5c518"; ctx.lineWidth = 2; ctx.strokeRect(MARGIN + 3, MARGIN + 3, SIZE - 2 * MARGIN - 6, SIZE - 2 * MARGIN - 6);
+    ctx.strokeStyle = "#8b5a2b"; ctx.lineWidth = 3; ctx.strokeRect(MARGIN + 8, MARGIN + 8, SIZE - 2 * MARGIN - 16, SIZE - 2 * MARGIN - 16);
+    // Diagonal guide lines pocket -> centre (real board pattern)
+    ctx.strokeStyle = "rgba(139,90,43,.55)"; ctx.lineWidth = 2;
+    POCKETS.forEach(([px, py]) => {
+      ctx.beginPath(); ctx.moveTo(px + (CX - px) * 0.12, py + (CX - py) * 0.12);
+      ctx.lineTo(CX + (px - CX) * 0.28, CX + (py - CX) * 0.28); ctx.stroke();
+      // red ring around each pocket line end
+      ctx.beginPath(); ctx.arc(px + (CX - px) * 0.22, py + (CX - py) * 0.22, 11, 0, Math.PI * 2);
+      ctx.strokeStyle = "#dc2626"; ctx.lineWidth = 2.5; ctx.stroke(); ctx.strokeStyle = "rgba(139,90,43,.55)"; ctx.lineWidth = 2;
     });
+    // Centre circles — outer gold, inner red (queen spot)
+    ctx.beginPath(); ctx.arc(CX, CX, 46, 0, Math.PI * 2); ctx.strokeStyle = "#b45309"; ctx.lineWidth = 3; ctx.stroke();
+    ctx.beginPath(); ctx.arc(CX, CX, 38, 0, Math.PI * 2); ctx.strokeStyle = "#dc2626"; ctx.lineWidth = 2; ctx.stroke();
+    ctx.beginPath(); ctx.arc(CX, CX, 13, 0, Math.PI * 2); ctx.fillStyle = "#dc2626"; ctx.fill();
+    ctx.beginPath(); ctx.arc(CX, CX, 6, 0, Math.PI * 2); ctx.fillStyle = "#fde68a"; ctx.fill();
+    // Baseline circles (striker start lines) on each side
+    [[CX, SIZE - 52], [CX, 52], [52, CX], [SIZE - 52, CX]].forEach(([x, y]) => {
+      ctx.beginPath(); ctx.arc(x, y, 15, 0, Math.PI * 2); ctx.strokeStyle = "#92400e"; ctx.lineWidth = 2; ctx.stroke();
+      ctx.beginPath(); ctx.arc(x, y, 4, 0, Math.PI * 2); ctx.fillStyle = "#dc2626"; ctx.fill();
+    });
+    // Pockets — black hole + gold ring + shadow
+    POCKETS.forEach(([x, y]) => {
+      ctx.beginPath(); ctx.arc(x, y, 20, 0, Math.PI * 2); ctx.fillStyle = "#f5c518"; ctx.fill();
+      ctx.beginPath(); ctx.arc(x, y, 17, 0, Math.PI * 2); ctx.fillStyle = "#0b0b0b"; ctx.fill();
+      ctx.beginPath(); ctx.arc(x - 4, y - 4, 6, 0, Math.PI * 2); ctx.fillStyle = "rgba(255,255,255,.14)"; ctx.fill();
+    });
+    // Glossy coins with shadow + highlight (Carrom Pool look)
+    coinsRef.current.forEach((coin) => {
+      ctx.beginPath(); ctx.arc(coin.x + 2, coin.y + 3, coin.r, 0, Math.PI * 2); ctx.fillStyle = "rgba(0,0,0,.3)"; ctx.fill();
+      const g = ctx.createRadialGradient(coin.x - 3, coin.y - 4, 1, coin.x, coin.y, coin.r);
+      if (coin.color === "white") { g.addColorStop(0, "#ffffff"); g.addColorStop(0.6, "#f1f5f9"); g.addColorStop(1, "#cbd5e1"); }
+      else if (coin.color === "black") { g.addColorStop(0, "#475569"); g.addColorStop(0.6, "#1f2937"); g.addColorStop(1, "#020617"); }
+      else { g.addColorStop(0, "#fca5a5"); g.addColorStop(0.6, "#dc2626"); g.addColorStop(1, "#7f1d1d"); }
+      ctx.beginPath(); ctx.arc(coin.x, coin.y, coin.r, 0, Math.PI * 2); ctx.fillStyle = g; ctx.fill();
+      ctx.strokeStyle = coin.color === "red" ? "#fde68a" : "#92400e"; ctx.lineWidth = 1.5; ctx.stroke();
+      ctx.beginPath(); ctx.arc(coin.x, coin.y, coin.r - 4, 0, Math.PI * 2); ctx.strokeStyle = "rgba(0,0,0,.18)"; ctx.lineWidth = 1; ctx.stroke();
+    });
+    // Striker — ivory with red ring + gold edge
     const s = strikerRef.current;
-    ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
-    ctx.fillStyle = "#fbbf24"; ctx.fill(); ctx.strokeStyle = "#92400e"; ctx.lineWidth = 2; ctx.stroke();
+    ctx.beginPath(); ctx.arc(s.x + 2, s.y + 3, s.r, 0, Math.PI * 2); ctx.fillStyle = "rgba(0,0,0,.35)"; ctx.fill();
+    const sg = ctx.createRadialGradient(s.x - 4, s.y - 5, 1, s.x, s.y, s.r);
+    sg.addColorStop(0, "#fffbeb"); sg.addColorStop(0.7, "#fde68a"); sg.addColorStop(1, "#d97706");
+    ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2); ctx.fillStyle = sg; ctx.fill();
+    ctx.strokeStyle = "#dc2626"; ctx.lineWidth = 2.5; ctx.stroke();
+    ctx.beginPath(); ctx.arc(s.x, s.y, 4, 0, Math.PI * 2); ctx.fillStyle = "#dc2626"; ctx.fill();
+    // Aim guide — dotted line + arrowhead, length grows with power
     if (!moving && !winnerRef.current) {
       const rad = (angle * Math.PI) / 180;
-      ctx.beginPath(); ctx.moveTo(s.x, s.y);
-      ctx.lineTo(s.x + Math.cos(rad - Math.PI / 2) * 70, s.y + Math.sin(rad - Math.PI / 2) * 70);
-      ctx.strokeStyle = "rgba(220,38,38,.7)"; ctx.setLineDash([6, 4]); ctx.stroke(); ctx.setLineDash([]);
+      const len = 50 + (power / 100) * 50;
+      const ex = s.x + Math.cos(rad - Math.PI / 2) * len, ey = s.y + Math.sin(rad - Math.PI / 2) * len;
+      ctx.beginPath(); ctx.moveTo(s.x, s.y); ctx.lineTo(ex, ey);
+      ctx.strokeStyle = "rgba(220,38,38,.85)"; ctx.lineWidth = 2.5; ctx.setLineDash([7, 5]); ctx.stroke(); ctx.setLineDash([]);
+      ctx.beginPath(); ctx.arc(ex, ey, 6, 0, Math.PI * 2); ctx.fillStyle = "#dc2626"; ctx.fill();
+      ctx.beginPath(); ctx.arc(ex, ey, 2.5, 0, Math.PI * 2); ctx.fillStyle = "#fff"; ctx.fill();
     }
+  }
+
+  // Tap the board to aim: angle follows the tap point from the striker.
+  function aimFromTap(e) {
+    if (moving || turn !== "you" || winner) return;
+    const rect = canvasRef.current.getBoundingClientRect();
+    const scale = SIZE / rect.width;
+    const x = (e.clientX - rect.left) * scale;
+    const y = (e.clientY - rect.top) * scale;
+    const s = strikerRef.current;
+    const deg = (Math.atan2(y - s.y, x - s.x) * 180) / Math.PI + 90;
+    setAngle(Math.max(10, Math.min(170, Math.round(deg))));
   }
 
   useEffect(() => { draw(); });
@@ -208,25 +268,42 @@ export default function CarromPage() {
     </div>
   );
 
+  const youLeft = coinsRef.current.filter((c) => c.color === "white").length;
+  const botLeft = coinsRef.current.filter((c) => c.color === "black").length;
   return (
     <div>
-      <div className="card">
-        <h1> Carrom — {mode === "bot" ? `Pot ${CURRENCY}${potRef.current}` : "Fun Match"}</h1>
-        <p className="muted"> You: {score.you} pts ·  Rival: {score.bot} pts · Shots: {shots}/30 · Balance: {CURRENCY}{balance}</p>
-        <div style={{ textAlign: "center" }}>
-          <canvas ref={canvasRef} width={SIZE} height={SIZE} style={{ maxWidth: "100%", borderRadius: 12 }} />
+      <div className="card carrom-pool-card">
+        <h1>Carrom Pool — {mode === "bot" ? `Pot ${CURRENCY}${potRef.current}` : "Fun Match"}</h1>
+        <p className="muted">Balance: {CURRENCY}{balance} · Queen (red) = +2 pts</p>
+        <div className="ludo-scoreboard">
+          <div className={`ludo-player ${turn === "you" && !winner ? "turn-active" : ""}`}>
+            <span className="carrom-coin-dot coin-white">●</span>
+            <div><strong>You · White</strong><span className="muted" style={{ display: "block", fontSize: 12 }}>{score.you} pts · {youLeft} coins left</span></div>
+            {turn === "you" && !winner && <span className="ludo-turn-dot">YOUR TURN</span>}
+          </div>
+          <div className="ludo-vs">{score.you} : {score.bot}</div>
+          <div className={`ludo-player ${turn === "bot" && !winner ? "turn-active" : ""}`}>
+            <span className="carrom-coin-dot coin-black">●</span>
+            <div><strong>{mode === "bot" ? "Rival" : "Friend"} · Black</strong><span className="muted" style={{ display: "block", fontSize: 12 }}>{score.bot} pts · {botLeft} coins left</span></div>
+            {turn === "bot" && !winner && <span className="ludo-turn-dot blue-dot">RIVAL TURN</span>}
+          </div>
+        </div>
+        <p className="muted" style={{ textAlign: "center", fontSize: 13, margin: "4px 0 8px" }}>Shots: {shots}/30 · Board-e tap kore aim korun, ba slider use korun</p>
+        <div className="carrom-board-frame">
+          <canvas ref={canvasRef} width={SIZE} height={SIZE} onClick={aimFromTap} style={{ maxWidth: "100%", borderRadius: 10, display: "block", cursor: turn === "you" && !moving && !winner ? "crosshair" : "default" }} />
         </div>
         <label>Aim angle: {angle}°</label>
         <input type="range" min="10" max="170" value={angle} disabled={moving || turn !== "you" || !!winner} onChange={(e) => setAngle(Number(e.target.value))} />
         <label>Power: {power}%</label>
+        <div className="carrom-power"><div className="carrom-power-fill" style={{ width: `${power}%`, background: power > 75 ? "#dc2626" : power > 45 ? "#f59e0b" : "#16a34a" }} /></div>
         <input type="range" min="10" max="100" value={power} disabled={moving || turn !== "you" || !!winner} onChange={(e) => setPower(Number(e.target.value))} />
-        <button type="button" className="btn" disabled={moving || turn !== "you" || !!winner} onClick={flick}>
-          {turn === "you" ? " FLICK STRIKER" : "Rival's turn…"}
+        <button type="button" className="btn carrom-flick-btn" disabled={moving || turn !== "you" || !!winner} onClick={flick}>
+          {turn === "you" ? "FLICK STRIKER" : "Rival's turn…"}
         </button>
         {msg && <p className="result">{msg}</p>}
         {winner && <button type="button" className="btn" onClick={() => setStarted(false)}>Play Again</button>}
       </div>
-      <Link href="/games"> All games</Link>
+      <Link href="/games">All games</Link>
     </div>
   );
 }
