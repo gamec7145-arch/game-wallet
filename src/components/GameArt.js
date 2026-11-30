@@ -95,7 +95,7 @@ export default function GameArt({ art, glyph, color, color2 }) {
   );
   if (art === "limbo") return (
     <div className="game-art" style={bg}>
-      <div className="art-big">{glyph}</div>
+      <div style={{ fontSize: 44, fontWeight: 900, color: "#fff", textShadow: "0 6px 22px rgba(0,0,0,.6)", position: "relative", zIndex: 2 }}>{glyph}</div>
       <div className="art-sub">1.5x — 10x</div>
     </div>
   );
@@ -131,7 +131,8 @@ export default function GameArt({ art, glyph, color, color2 }) {
   if (art === "penalty") return (
     <div className="game-art" style={bg}>
       <div style={{ width: 150, height: 64, border: "3px solid #fff", borderBottom: "none", borderRadius: "8px 8px 0 0", position: "relative", zIndex: 2, display: "flex", alignItems: "flex-end", justifyContent: "center" }}>
-        <span style={{ color: "#fff", fontSize: 26, fontWeight: 900 }}>●</span>
+        <span style={{ width: 30, height: 30, borderRadius: "50%", background: "radial-gradient(circle at 35% 30%, #fef3c7, #f5c518 55%, #b45309)", color: "#451a03", fontSize: 11, fontWeight: 900, display: "flex", alignItems: "center", justifyContent: "center", marginBottom: 4 }}>GK</span>
+        <span style={{ color: "#fff", fontSize: 22, fontWeight: 900, position: "absolute", right: 12, bottom: 2 }}>●</span>
       </div>
       <div style={{ width: 170, height: 8, background: "#16a34a", borderRadius: 4, position: "relative", zIndex: 2 }} />
     </div>
