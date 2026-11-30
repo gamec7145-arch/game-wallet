@@ -81,7 +81,7 @@ export default function WheelPage() {
           <div className="crazy-pointer">▼</div>
           <div className={`crazy-wheel ${spinning ? "btn-glow" : ""}`} style={{ background: conic, transform: `rotate(${rotation}deg)` }}>
             {SEGMENTS.map((s, i) => (
-              <span key={i} className="crazy-seg" style={{ transform: `rotate(${i * 45 + 22}deg) translateY(-92px)` }}>{s.label}</span>
+              <span key={i} className="crazy-seg" style={{ transform: `rotate(${i * 45 + 22}deg) translateY(calc(var(--wr) * -0.77))` }}>{s.label}</span>
             ))}
           </div>
           <span className="crazy-hub">{landed === null ? "SPIN" : landed.label}</span>

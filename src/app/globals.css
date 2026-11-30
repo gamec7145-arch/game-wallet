@@ -642,3 +642,27 @@ a { color: #f5c518; }
   radial-gradient(100% 80% at 50% 0%, rgba(245,197,24,.55), transparent 65%),
   radial-gradient(70% 45% at 50% 110%, rgba(225,29,72,.11), transparent 60%),
   linear-gradient(180deg, #0a0c16, #07080f 40%, #05060a); }
+
+/* ============ Big game visuals — Ludo board, Wheel, Spin reels ============ */
+/* The game itself is the page's main visual (like the scene was): big,
+   full-width, dominant. The scene header is removed for these 3 games. */
+
+/* Ludo: board frame 380px -> 620px (fills the phone width, big on desktop);
+   tokens and centre star scale up to match the bigger cells. */
+.ludo-board-frame { max-width: 620px; }
+.ludo-token { width: 34px; height: 34px; }
+.ludo-center { font-size: 24px; }
+
+/* Wheel: radius via --wr (responsive: ~328px on phones, 450px on desktop);
+   segments + hub scale from the same variable so they stay on the wheel. */
+.crazy-wheel-wrap { --wr: min(42vw, 225px); width: calc(var(--wr) * 2 + 20px); }
+.crazy-wheel { width: calc(var(--wr) * 2); height: calc(var(--wr) * 2); border-width: 8px; }
+.crazy-seg { width: calc(var(--wr) * 0.62); margin-left: calc(var(--wr) * -0.31); font-size: calc(var(--wr) * 0.075); }
+.crazy-hub { width: calc(var(--wr) * 0.62); height: calc(var(--wr) * 0.62); font-size: calc(var(--wr) * 0.08); }
+
+/* Spin: symbols 72px -> 96px, reels 84px -> 110px wide, 216px -> 288px tall
+   (3x3), bigger SPIN button. JS strip offset updated to *96 to match. */
+.slot-symbol { height: 96px; font-size: 60px; }
+.slot-reel { width: 110px; height: 96px; }
+.slot-reel-tall { height: 288px; }
+.slot-spin-btn { width: 88px; height: 88px; font-size: 42px; }

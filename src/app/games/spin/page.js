@@ -83,7 +83,7 @@ export default function SpinPage() {
     setStrips(newStrips);
     setPos(0);
     setSpinning(true); setResult("Spinning…"); setWin(null);
-    setTimeout(() => setPos((newStrips[0].length - 3) * 72), 40);
+    setTimeout(() => setPos((newStrips[0].length - 3) * 96), 40);
     setTimeout(() => {
       const mid = final.map((f) => f[1]);
       const top = final.map((f) => f[0]);
