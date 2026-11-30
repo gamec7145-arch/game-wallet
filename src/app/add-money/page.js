@@ -98,6 +98,7 @@ export default function AddMoneyPage() {
         {pending.length === 0 ? (
           <p className="muted">No requests yet.</p>
         ) : (
+          <div className="table-scroll">
           <table>
             <thead><tr><th>Method</th><th>Amount</th><th>TrxID</th><th>Status</th></tr></thead>
             <tbody>
@@ -106,6 +107,7 @@ export default function AddMoneyPage() {
               ))}
             </tbody>
           </table>
+          </div>
         )}
       </div>
     </div>

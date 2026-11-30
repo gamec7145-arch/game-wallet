@@ -99,6 +99,7 @@ export default function AccountPage() {
         {txns.length === 0 ? (
           <p className="muted">No transactions yet. Add money to start.</p>
         ) : (
+          <div className="table-scroll">
           <table>
             <thead><tr><th>Type</th><th>Amount</th><th>Details</th><th>Status</th></tr></thead>
             <tbody>
@@ -112,6 +113,7 @@ export default function AccountPage() {
               ))}
             </tbody>
           </table>
+          </div>
         )}
       </div>
 
@@ -120,6 +122,7 @@ export default function AccountPage() {
         {games.length === 0 ? (
           <p className="muted">No games played yet.</p>
         ) : (
+          <div className="table-scroll">
           <table>
             <thead><tr><th>Game</th><th>Bet</th><th>Result</th><th>Won</th><th>When</th></tr></thead>
             <tbody>
@@ -134,6 +137,7 @@ export default function AccountPage() {
               ))}
             </tbody>
           </table>
+          </div>
         )}
       </div>
     </div>

@@ -98,6 +98,7 @@ export default function WithdrawPage() {
         {pending.length === 0 ? (
           <p className="muted">No requests yet.</p>
         ) : (
+          <div className="table-scroll">
           <table>
             <thead><tr><th>Method</th><th>Amount</th><th>Number</th><th>Status</th></tr></thead>
             <tbody>
@@ -106,6 +107,7 @@ export default function WithdrawPage() {
               ))}
             </tbody>
           </table>
+          </div>
         )}
       </div>
     </div>

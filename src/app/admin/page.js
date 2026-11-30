@@ -196,7 +196,7 @@ export default function AdminPage() {
             key={u.id}
             type="button"
             onClick={() => selectUser(u)}
-            style={{ display: "block", width: "100%", textAlign: "left", background: selectedUser?.id === u.id ? "#16a34a" : "#1e293b", color: "#fff", border: "1px solid #334155", borderRadius: 8, padding: "10px 12px", margin: "6px 0", cursor: "pointer", fontSize: 16 }}
+            style={{ display: "block", width: "100%", textAlign: "left", background: selectedUser?.id === u.id ? "#16a34a" : "#1e293b", color: "#fff", border: "1px solid #334155", borderRadius: 8, padding: "10px 12px", margin: "6px 0", cursor: "pointer", fontSize: 16, overflowWrap: "anywhere", whiteSpace: "normal", wordBreak: "break-word" }}
           >
              {u.email} · {u.phone || "no phone"} · Balance: {CURRENCY}{u.balance ?? 0}
             {" "}— click to open
@@ -206,7 +206,7 @@ export default function AdminPage() {
 
         {selectedUser && (
           <div style={{ border: "2px solid #4ade80", borderRadius: 12, padding: 16, marginTop: 12 }}>
-            <h3 style={{ marginTop: 0 }}> {selectedUser.email}</h3>
+            <h3 style={{ marginTop: 0, overflowWrap: "anywhere", wordBreak: "break-all" }}> {selectedUser.email}</h3>
             <p className="muted">{selectedUser.phone || "no phone"}</p>
             <p>
               Current Balance: <span className="balance">{CURRENCY}{selectedUser.balance ?? 0}</span>
@@ -241,7 +241,8 @@ export default function AdminPage() {
 
       <div className="card">
         <h2>Pending Add Money Requests</h2>
-        {pendingDeposits.length === 0 ? <p className="muted">No pending deposits.</p> : (
+        {pendingDeposits.length === 0 ? <p className="muted">No pending deposits.</p> : (<>
+          <div className="table-scroll admin-table-desktop">
           <table>
             <thead><tr><th>User</th><th>Method</th><th>Amount</th><th>TrxID</th><th>Action</th></tr></thead>
             <tbody>
@@ -259,12 +260,28 @@ export default function AdminPage() {
               ))}
             </tbody>
           </table>
-        )}
+          </div>
+          <div className="req-cards">
+            {pendingDeposits.map((d) => (
+              <div className="req-card" key={d.id}>
+                <div className="req-row"><span className="req-label">User</span><span className="req-value">{userById[d.userId]?.email || d.userId}</span></div>
+                <div className="req-row"><span className="req-label">Method</span><span className="req-value">{d.method}</span></div>
+                <div className="req-row"><span className="req-label">Amount</span><span className="req-value">{CURRENCY}{d.amount}</span></div>
+                <div className="req-row"><span className="req-label">TrxID</span><span className="req-value">{d.trxid}</span></div>
+                <div className="req-actions">
+                  <button className="btn" onClick={() => handleDeposit(d.id, "approved")}>Approve</button>
+                  <button className="btn btn-danger" onClick={() => handleDeposit(d.id, "rejected")}>Reject</button>
+                </div>
+              </div>
+            ))}
+          </div>
+        </>)}
       </div>
 
       <div className="card">
         <h2>Pending Withdraw Requests</h2>
-        {pendingWithdrawals.length === 0 ? <p className="muted">No pending withdrawals.</p> : (
+        {pendingWithdrawals.length === 0 ? <p className="muted">No pending withdrawals.</p> : (<>
+          <div className="table-scroll admin-table-desktop">
           <table>
             <thead><tr><th>User</th><th>Method</th><th>Amount</th><th>Number</th><th>Action</th></tr></thead>
             <tbody>
@@ -282,11 +299,27 @@ export default function AdminPage() {
               ))}
             </tbody>
           </table>
-        )}
+          </div>
+          <div className="req-cards">
+            {pendingWithdrawals.map((w) => (
+              <div className="req-card" key={w.id}>
+                <div className="req-row"><span className="req-label">User</span><span className="req-value">{userById[w.userId]?.email || w.userId}</span></div>
+                <div className="req-row"><span className="req-label">Method</span><span className="req-value">{w.method}</span></div>
+                <div className="req-row"><span className="req-label">Amount</span><span className="req-value">{CURRENCY}{w.amount}</span></div>
+                <div className="req-row"><span className="req-label">Number</span><span className="req-value">{w.number}</span></div>
+                <div className="req-actions">
+                  <button className="btn" onClick={() => handleWithdrawal(w.id, "approved")}>Approve (send money)</button>
+                  <button className="btn btn-danger" onClick={() => handleWithdrawal(w.id, "rejected")}>Reject (refund)</button>
+                </div>
+              </div>
+            ))}
+          </div>
+        </>)}
       </div>
 
       <div className="card">
         <h2>All Users</h2>
+        <div className="table-scroll">
         <table>
           <thead><tr><th>Email</th><th>Phone</th><th>Balance</th><th>Admin</th></tr></thead>
           <tbody>
@@ -298,11 +331,13 @@ export default function AdminPage() {
             ))}
           </tbody>
         </table>
+        </div>
       </div>
 
       <div className="card">
         <h2>Recent Game History (all users)</h2>
         {games.length === 0 ? <p className="muted">No games yet.</p> : (
+          <div className="table-scroll">
           <table>
             <thead><tr><th>User</th><th>Game</th><th>Bet</th><th>Won</th><th>Result</th></tr></thead>
             <tbody>
@@ -315,6 +350,7 @@ export default function AdminPage() {
               ))}
             </tbody>
           </table>
+          </div>
         )}
       </div>
     </div>

@@ -429,3 +429,27 @@ a { color: #f5c518; }
 .carrom-power-fill { height: 100%; border-radius: 999px; transition: width .15s ease; }
 .carrom-flick-btn { font-size: 18px; padding: 12px 28px; width: 100%; }
 @media (max-width: 600px) { .app-install-text h2 { font-size: 22px; } .phone-mock { transform: rotate(0); width: 150px; height: 270px; } }
+
+/* ============ Mobile fit — nothing may stretch the page wider than the screen ============ */
+/* The admin tables used to be wider than a phone (long emails / TrxIDs), so the
+   whole page shifted sideways and headings, search box and bottom nav got cut off.
+   Fix: the page can never overflow sideways; long words break; history tables
+   scroll INSIDE their card; admin requests become stacked cards on phones. */
+html, body { overflow-x: clip; }
+.container { min-width: 0; }
+.card { min-width: 0; overflow-wrap: break-word; }
+th, td { overflow-wrap: anywhere; word-break: break-word; }
+.table-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.table-scroll table { min-width: 520px; }
+/* Admin request cards — stacked 2-3 lines on phones, table on desktop */
+.req-cards { display: none; }
+.req-card { background: #0f172a; border: 1px solid #334155; border-radius: 10px; padding: 12px; margin: 10px 0; }
+.req-row { display: flex; gap: 8px; padding: 3px 0; font-size: 14px; }
+.req-label { color: #94a3b8; flex: 0 0 70px; flex-shrink: 0; }
+.req-value { flex: 1; min-width: 0; overflow-wrap: anywhere; word-break: break-all; }
+.req-actions { display: flex; gap: 8px; margin-top: 10px; }
+.req-actions .btn { flex: 1; margin: 0; text-align: center; padding: 10px 8px; }
+@media (max-width: 640px) {
+  .admin-table-desktop { display: none; }
+  .req-cards { display: block; }
+}
