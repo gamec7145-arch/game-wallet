@@ -3,7 +3,7 @@
 // in supabase/schema.sql so the UI works identically in both modes.
 // NOTE: Demo Mode is for testing only — passwords are stored in plain
 // text in the browser. In Supabase mode, auth is handled by Supabase Auth.
-import { DEMO_STARTING_BALANCE, DEMO_ADMIN, DEMO_USER } from "../config";
+import { DEMO_STARTING_BALANCE, DEMO_ADMIN, DEMO_USER, PLAY_WIN_CAP } from "../config";
 
 const KEYS = {
   users: "gw_users",
@@ -176,6 +176,28 @@ export function createDeposit({ userId, method, amount, trxid }) {
 export function getDeposits(userId) {
   const list = read(KEYS.deposits, []);
   return userId ? list.filter((d) => d.userId === userId) : list;
+}
+
+// Total APPROVED deposits for a user (real money they put in).
+export function totalApprovedDeposits(userId) {
+  const list = read(KEYS.deposits, []);
+  return list
+    .filter((d) => d.userId === userId && d.status === "approved")
+    .reduce((sum, d) => sum + (Number(d.amount) || 0), 0);
+}
+
+// Gameplay win cap — the core of the "keu khele 250 touch korte
+// parbe na" rule. A win is credited only up to the cap:
+//   cap = max(PLAY_WIN_CAP, total approved deposits)
+// so play alone can never take a balance to ৳250, while a user
+// who deposited ৳250+ is never capped below their own money.
+// Returns { credited, capped, cap }. Pure except for the deposit read.
+export function cappedWinAmount(userId, balance, winAmount) {
+  const cap = Math.max(PLAY_WIN_CAP, totalApprovedDeposits(userId));
+  const room = Math.max(0, cap - (Number(balance) || 0));
+  const raw = Math.max(0, Math.floor(Number(winAmount) || 0));
+  const credited = Math.min(raw, room);
+  return { credited, capped: credited < raw, cap };
 }
 
 export function setDepositStatus(id, status) {

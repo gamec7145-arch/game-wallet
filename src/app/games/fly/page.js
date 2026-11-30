@@ -50,7 +50,7 @@ function BetPanel({ index, amount, setAmount, flying, placed, cashedOut, winAmou
 }
 
 export default function FlyPage() {
-  const { user, balance, loaded, placeBet, settle } = useGame();
+  const { user, balance, loaded, placeBet, settle, capResult } = useGame();
   const [amounts, setAmounts] = useState(["10", "10"]);
   const [panels, setPanels] = useState([
     { placed: false, cashedOut: false, winAmount: 0 },
@@ -126,11 +126,12 @@ export default function FlyPage() {
   function cashOutPanel(i) {
     if (!flying || !panels[i].placed || panels[i].cashedOut) return;
     const winAmount = Math.floor(Number(amounts[i]) * multRef.current);
+    const r = capResult(`Cashed out at ${multRef.current.toFixed(2)}x — you won ${CURRENCY}${winAmount}`, winAmount);
     settledRef.current[i] = true;
-    setPanels((p) => p.map((x, j) => (j === i ? { ...x, cashedOut: true, winAmount } : x)));
-    setResult(`Cashed out at ${multRef.current.toFixed(2)}x — you won ${CURRENCY}${winAmount}`);
-    setWin(true);
-    settle({ game: "Fly", bet: Number(amounts[i]), winAmount, result: `Cashed out at ${multRef.current.toFixed(2)}x` });
+    setPanels((p) => p.map((x, j) => (j === i ? { ...x, cashedOut: true, winAmount: r.credited } : x)));
+    setResult(r.text);
+    setWin(r.credited > 0);
+    settle({ game: "Fly", bet: Number(amounts[i]), winAmount: r.credited, result: r.text });
   }
 
   if (!loaded) return <p>Loading…</p>;

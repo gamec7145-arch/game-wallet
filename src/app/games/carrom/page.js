@@ -24,7 +24,7 @@ function freshCoins() {
 }
 
 export default function CarromPage() {
-  const { user, balance, loaded, placeBet, settle } = useGame();
+  const { user, balance, loaded, placeBet, settle, capResult } = useGame();
   const canvasRef = useRef(null);
   const coinsRef = useRef(freshCoins());
   const strikerRef = useRef({ x: SIZE / 2, y: SIZE - 45, vx: 0, vy: 0, r: 13 });
@@ -235,8 +235,9 @@ export default function CarromPage() {
     if (w === "draw") { setMsg(" Draw! Stake returned."); if (mode === "bot") settle({ game: "Carrom", bet: Number(stake), winAmount: Number(stake), result: "Draw — stake returned" }); return; }
     const youWon = w === "you";
     const winAmount = mode === "bot" && youWon ? potRef.current : 0;
-    setMsg(youWon ? `YOU WIN the pot ${CURRENCY}${potRef.current}! (${you}–${bot})` : mode === "bot" ? `Rival wins ${bot}–${you} — you lost your stake.` : `Rival wins ${bot}–${you} in the fun match!`);
-    if (mode === "bot") settle({ game: "Carrom", bet: Number(stake), winAmount, result: youWon ? `Won the Carrom pot ${CURRENCY}${potRef.current}` : "Lost the Carrom match" });
+    const r = capResult(`Won the Carrom pot ${CURRENCY}${potRef.current}`, winAmount);
+    setMsg(youWon ? `YOU WIN the pot ${CURRENCY}${r.credited}! (${you}–${bot})${r.note}` : mode === "bot" ? `Rival wins ${bot}–${you} — you lost your stake.` : `Rival wins ${bot}–${you} in the fun match!`);
+    if (mode === "bot") settle({ game: "Carrom", bet: Number(stake), winAmount: r.credited, result: youWon ? r.text : "Lost the Carrom match" });
   }
 
   function startMatch() {

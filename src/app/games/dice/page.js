@@ -8,7 +8,7 @@ import { GAME_CONFIG, CURRENCY } from "../../../config";
 // Dice: roll 2 dice (total 2–12). Pick High (8–12), Low (2–6) or Seven (7).
 // High/Low pays 2x, exact Seven pays 4x.
 export default function DicePage() {
-  const { user, balance, loaded, placeBet, settle } = useGame();
+  const { user, balance, loaded, placeBet, settle, capResult } = useGame();
   const [bet, setBet] = useState("50");
   const [pick, setPick] = useState("high");
   const [dice, setDice] = useState([1, 1]);
@@ -43,8 +43,9 @@ export default function DicePage() {
       } else {
         text = `Rolled ${d1} + ${d2} = ${total}. You lost.`;
       }
-      setResult(text); setWin(winAmount > 0);
-      settle({ game: "Dice", bet: amt, winAmount, result: text });
+      const r = capResult(text, winAmount);
+      setResult(r.text); setWin(r.credited > 0);
+      settle({ game: "Dice", bet: amt, winAmount: r.credited, result: r.text });
     }, 800);
   }
 

@@ -48,7 +48,7 @@ function canMove(tokens, player, dice) {
 }
 
 export default function LudoPage() {
-  const { user, balance, loaded, placeBet, settle } = useGame();
+  const { user, balance, loaded, placeBet, settle, capResult } = useGame();
   const [stake, setStake] = useState("50");
   const [mode, setMode] = useState("bot");
   const [started, setStarted] = useState(false);
@@ -146,8 +146,9 @@ export default function LudoPage() {
       setWinner(player);
       const youWon = player === "red";
       const winAmount = mode === "bot" && youWon ? potRef.current : 0;
-      setMsg(youWon ? `YOU WIN the pot ${CURRENCY}${potRef.current}!` : mode === "bot" ? " Blue won the match — you lost your stake." : " Blue wins the fun match!");
-      if (mode === "bot") settle({ game: "Ludo", bet: Number(stake), winAmount, result: youWon ? `Won the Ludo pot ${CURRENCY}${potRef.current}` : "Lost the Ludo match" });
+      const r = capResult(`Won the Ludo pot ${CURRENCY}${potRef.current}`, winAmount);
+      setMsg(youWon ? `YOU WIN the pot ${CURRENCY}${r.credited}!${r.note}` : mode === "bot" ? " Blue won the match — you lost your stake." : " Blue wins the fun match!");
+      if (mode === "bot") settle({ game: "Ludo", bet: Number(stake), winAmount: r.credited, result: youWon ? r.text : "Lost the Ludo match" });
       return;
     }
     setMsg(to === 35 ? "Token home! " : "");

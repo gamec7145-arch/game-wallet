@@ -9,7 +9,7 @@ import { GAME_CONFIG, CURRENCY } from "../../../config";
 // multiplier (+0.5x per safe tile). Cash out any time — hit a mine and
 // you lose the whole bet.
 export default function MinesPage() {
-  const { user, balance, loaded, placeBet, settle } = useGame();
+  const { user, balance, loaded, placeBet, settle, capResult } = useGame();
   const [bet, setBet] = useState("50");
   const [mines, setMines] = useState([]);
   const [revealed, setRevealed] = useState([]);
@@ -47,9 +47,9 @@ export default function MinesPage() {
   function cashOut() {
     if (!playing) return;
     const winAmount = Math.floor(Number(bet) * mult);
-    const text = `Cashed out at ${mult.toFixed(1)}x — you won ${CURRENCY}${winAmount}`;
-    setPlaying(false); setResult(text); setWin(true);
-    settle({ game: "Mines", bet: Number(bet), winAmount, result: text });
+    const r = capResult(`Cashed out at ${mult.toFixed(1)}x — you won ${CURRENCY}${winAmount}`, winAmount);
+    setPlaying(false); setResult(r.text); setWin(r.credited > 0);
+    settle({ game: "Mines", bet: Number(bet), winAmount: r.credited, result: r.text });
   }
 
   if (!loaded) return <p>Loading…</p>;

@@ -7,7 +7,7 @@ import { CURRENCY } from "../../../config";
 
 // Coin Flip: pick Heads or Tails. Correct guess pays 2x.
 export default function CoinPage() {
-  const { user, balance, loaded, placeBet, settle } = useGame();
+  const { user, balance, loaded, placeBet, settle, capResult } = useGame();
   const [bet, setBet] = useState("50");
   const [pick, setPick] = useState("heads");
   const [coin, setCoin] = useState("RN777");
@@ -32,8 +32,9 @@ export default function CoinPage() {
       const text = won
         ? `It landed ${landed}! You won ${CURRENCY}${winAmount} (2x)!`
         : `It landed ${landed} — you lost.`;
-      setResult(text); setWin(won); setFlipping(false);
-      settle({ game: "Coin Flip", bet: amt, winAmount, result: text });
+      const r = capResult(text, winAmount);
+      setResult(r.text); setWin(r.credited > 0); setFlipping(false);
+      settle({ game: "Coin Flip", bet: amt, winAmount: r.credited, result: r.text });
     }, 700);
   }
 

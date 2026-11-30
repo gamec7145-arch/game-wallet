@@ -11,7 +11,7 @@ const CHOICES = { rock: "Rock", paper: "Paper", scissors: "Scissors" };
 const BEATS = { rock: "scissors", paper: "rock", scissors: "paper" };
 
 export default function RpsPage() {
-  const { user, balance, loaded, placeBet, settle } = useGame();
+  const { user, balance, loaded, placeBet, settle, capResult } = useGame();
   const [bet, setBet] = useState("50");
   const [mine, setMine] = useState(null);
   const [theirs, setTheirs] = useState(null);
@@ -45,8 +45,9 @@ export default function RpsPage() {
       } else {
         text = `${CHOICES[comp]} beats ${CHOICES[pick]} — you lost.`;
       }
-      setResult(text); setWin(winAmount > 0);
-      settle({ game: "Rock Paper Scissors", bet: amt, winAmount, result: text });
+      const r = capResult(text, winAmount);
+      setResult(r.text); setWin(r.credited > 0);
+      settle({ game: "Rock Paper Scissors", bet: amt, winAmount: r.credited, result: r.text });
     }, 700);
   }
 

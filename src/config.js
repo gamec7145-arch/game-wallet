@@ -28,6 +28,14 @@ export const PAYMENT_NUMBERS_ARE_REAL = false;
 export const MIN_ADD = 50; // minimum Add Money amount
 export const MIN_WITHDRAW = 250; // minimum Withdraw amount — user asked for 250
 
+// Gameplay win cap: khele keu ৳250 touch korte parbe na.
+// Game win diye balance sorbochcho ৳249 porjonto jete pare —
+// ৳250 minimum withdraw-er thik niche. Keu jodi moat ৳250 ba tar
+// beshi deposit kore thake, tar cap tar moat deposit-er soman
+// (nijer joma taka kokhono kata hoy na). Admin-er manual Add ar
+// deposit approve-e ei cap lage na — cap shudhu game win-e.
+export const PLAY_WIN_CAP = 249;
+
 // Starting balance for a brand-new account.
 // User asked: sign up korlei 500 add hobe na — balance thakbe 0.
 // New users start at 0 and must Add Money first.
