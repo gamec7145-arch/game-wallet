@@ -7,7 +7,7 @@ import { CURRENCY } from "../../../config";
 
 // Number Guess: pick a number from 1 to 10. Exact match pays 8x.
 export default function NumberPage() {
-  const { user, balance, loaded, placeBet, settle, capResult } = useGame();
+  const { user, balance, loaded, placeBet, settle, playResult } = useGame();
   const [bet, setBet] = useState("50");
   const [pick, setPick] = useState("5");
   const [drawn, setDrawn] = useState(null);
@@ -34,7 +34,7 @@ export default function NumberPage() {
       const text = won
         ? ` The number was ${n} — exact match! You won ${CURRENCY}${winAmount} (8x)!`
         : `The number was ${n}, you picked ${pick} — you lost.`;
-      const r = capResult(text, winAmount);
+      const r = playResult({ text, lossText: `The number was ${n}, you picked ${pick} — you lost.`, flipText: `The number was ${n} — exact match! Kintu win-ta line chhariye jeto, tai loss holo.`, winAmount, bet: amt });
       setResult(r.text); setWin(r.credited > 0);
       settle({ game: "Number Guess", bet: amt, winAmount: r.credited, result: r.text });
     }, 850);

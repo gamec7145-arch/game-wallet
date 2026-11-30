@@ -50,7 +50,7 @@ function BetPanel({ index, amount, setAmount, flying, placed, cashedOut, winAmou
 }
 
 export default function FlyPage() {
-  const { user, balance, loaded, placeBet, settle, capResult } = useGame();
+  const { user, balance, loaded, placeBet, settle, playResult } = useGame();
   const [amounts, setAmounts] = useState(["10", "10"]);
   const [panels, setPanels] = useState([
     { placed: false, cashedOut: false, winAmount: 0 },
@@ -108,16 +108,19 @@ export default function FlyPage() {
         clearInterval(window.__flyTimer);
         setFlying(false); setCrashed(true);
         setHistory((h) => [crashRef.current, ...h].slice(0, 12));
+        let crashNote = "";
         setPanels((p) => {
           p.forEach((panel, i) => {
             if (panel.placed && !panel.cashedOut && !settledRef.current[i]) {
               settledRef.current[i] = true;
+              const r = playResult({ text: `FLEW AWAY at ${crashRef.current.toFixed(2)}x`, lossText: `FLEW AWAY at ${crashRef.current.toFixed(2)}x`, winAmount: 0, bet: Number(amounts[i]) });
+              if (r.penalty > 0) crashNote = ` Danger zone-এ extra ${CURRENCY}${r.penalty} kata holo.`;
               settle({ game: "Fly", bet: Number(amounts[i]), winAmount: 0, result: `Crashed at ${crashRef.current.toFixed(2)}x` });
             }
           });
           return p.map((x) => ({ ...x, placed: false }));
         });
-        setResult(`FLEW AWAY at ${crashRef.current.toFixed(2)}x`);
+        setResult(`FLEW AWAY at ${crashRef.current.toFixed(2)}x` + crashNote);
         setWin(false);
       }
     }, 120);
@@ -126,8 +129,17 @@ export default function FlyPage() {
   function cashOutPanel(i) {
     if (!flying || !panels[i].placed || panels[i].cashedOut) return;
     const winAmount = Math.floor(Number(amounts[i]) * multRef.current);
-    const r = capResult(`Cashed out at ${multRef.current.toFixed(2)}x — you won ${CURRENCY}${winAmount}`, winAmount);
+    const r = playResult({ text: `Cashed out at ${multRef.current.toFixed(2)}x — you won ${CURRENCY}${winAmount}`, flipText: `Cash out at ${multRef.current.toFixed(2)}x — win-ta line chhariye jeto, tai loss holo.`, winAmount, bet: Number(amounts[i]) });
     settledRef.current[i] = true;
+    if (r.flipped) {
+      // Cash-out reject: ei panel-ta harlo, kintu plane urtei thakbe
+      // (onno panel-er jonno) — flight crash kora hobe na.
+      setPanels((p) => p.map((x, j) => (j === i ? { ...x, placed: false } : x)));
+      setResult(r.text);
+      setWin(false);
+      settle({ game: "Fly", bet: Number(amounts[i]), winAmount: 0, result: r.text });
+      return;
+    }
     setPanels((p) => p.map((x, j) => (j === i ? { ...x, cashedOut: true, winAmount: r.credited } : x)));
     setResult(r.text);
     setWin(r.credited > 0);

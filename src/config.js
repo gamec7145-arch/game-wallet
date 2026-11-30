@@ -28,13 +28,18 @@ export const PAYMENT_NUMBERS_ARE_REAL = false;
 export const MIN_ADD = 50; // minimum Add Money amount
 export const MIN_WITHDRAW = 250; // minimum Withdraw amount — user asked for 250
 
-// Gameplay win cap: khele keu ৳250 touch korte parbe na.
-// Game win diye balance sorbochcho ৳249 porjonto jete pare —
-// ৳250 minimum withdraw-er thik niche. Keu jodi moat ৳250 ba tar
-// beshi deposit kore thake, tar cap tar moat deposit-er soman
+// Danger zone: balance jokhon minimum withdraw line (৳250)-er
+// kachakachi pouchay, tokhon khela "tight" hoye jay.
+//  * Win puropuri pay kore (+): ja jitle tai pabe, kono kata-chhera nai.
+//  * Harle normal (-) kate, kintu zone-e harle EXTRA kata hoy —
+//    balance joto line-er kache, loss toto huge.
+//  * Je win balance-ke line-er upore niye jeto, seta loss hoye jay
+//    (nahole ekta boro win-ei 250 cross hoye jeto).
+// Keu moat ৳250+ deposit korle line ta tar moat deposit-er soman
 // (nijer joma taka kokhono kata hoy na). Admin-er manual Add ar
-// deposit approve-e ei cap lage na — cap shudhu game win-e.
-export const PLAY_WIN_CAP = 249;
+// deposit approve-e ei niyom lage na — shudhu game-e.
+export const DANGER_ZONE_GAP = 50; // line-er 50 taka niche theke drain shuru
+export const DANGER_ZONE_NEAR_GAP = 20; // line-er 20 taka niche theke aro beshi drain
 
 // Starting balance for a brand-new account.
 // User asked: sign up korlei 500 add hobe na — balance thakbe 0.

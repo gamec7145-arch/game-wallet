@@ -21,7 +21,7 @@ const SEGMENTS = [
 ];
 
 export default function WheelPage() {
-  const { user, balance, loaded, placeBet, settle, capResult } = useGame();
+  const { user, balance, loaded, placeBet, settle, playResult } = useGame();
   const [bet, setBet] = useState("50");
   const [rotation, setRotation] = useState(0);
   const [spinning, setSpinning] = useState(false);
@@ -48,7 +48,7 @@ export default function WheelPage() {
       const text = won
         ? `Wheel landed on ${seg.label} — you won ${CURRENCY}${winAmount} (${seg.mult}x)!`
         : `Wheel landed on ${seg.label}, you picked ${SEGMENTS[pick].label} — you lost.`;
-      const r = capResult(text, winAmount);
+      const r = playResult({ text, lossText: `Wheel landed on ${seg.label} — you lost.`, flipText: `Wheel landed on ${seg.label} — win-ta line chhariye jeto, tai loss holo.`, winAmount, bet: amt });
       setResult(r.text); setWin(r.credited > 0); setSpinning(false);
       settle({ game: "Lucky Wheel", bet: amt, winAmount: r.credited, result: r.text });
     }, 2600);

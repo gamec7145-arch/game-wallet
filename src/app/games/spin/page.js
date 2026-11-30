@@ -18,7 +18,7 @@ function makeStrip(finalThree) {
 }
 
 export default function SpinPage() {
-  const { user, balance, loaded, placeBet, settle, capResult } = useGame();
+  const { user, balance, loaded, placeBet, settle, playResult } = useGame();
   const [bet, setBet] = useState("50");
   const [strips, setStrips] = useState([
     ["7", "BAR", "A"], ["◆", "●", "K"], ["A", "7", "BAR"],
@@ -49,7 +49,7 @@ export default function SpinPage() {
       else if (midWin === 2) { winAmount = amt * GAME_CONFIG.spin.twoMatch; text = `2 matching on the middle line! You won ${CURRENCY}${winAmount}`; }
       else if (rowWin(top) === 3 || rowWin(bot) === 3) { winAmount = amt * 5; text = `3 in a row on the top/bottom line! You won ${CURRENCY}${winAmount} (5x)`; }
       else { text = "No match — you lost."; }
-      const r = capResult(text, winAmount);
+      const r = playResult({ text, lossText: "No match — you lost.", flipText: "Win-ta line chhariye jeto — tai loss holo.", winAmount, bet: amt });
       setResult(r.text); setWin(r.credited > 0);
       settle({ game: "Spin", bet: amt, winAmount: r.credited, result: r.text });
       setSpinning(false);

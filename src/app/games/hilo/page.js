@@ -11,7 +11,7 @@ const NAMES = { 1: "A", 11: "J", 12: "Q", 13: "K" };
 function cardName(v) { return NAMES[v] || String(v); }
 
 export default function HiloPage() {
-  const { user, balance, loaded, placeBet, settle, capResult } = useGame();
+  const { user, balance, loaded, placeBet, settle, playResult } = useGame();
   const [bet, setBet] = useState("50");
   const [first, setFirst] = useState(null);
   const [second, setSecond] = useState(null);
@@ -45,7 +45,7 @@ export default function HiloPage() {
     } else {
       text = ` First ${cardName(first)}, next ${cardName(next)} — wrong, you lost.`;
     }
-    const r = capResult(text, winAmount);
+    const r = playResult({ text, lossText: ` First ${cardName(first)}, next ${cardName(next)} — wrong, you lost.`, flipText: ` First ${cardName(first)}, next ${cardName(next)} — correct! Kintu win-ta line chhariye jeto, tai loss holo.`, winAmount, bet: amt });
     setResult(r.text); setWin(r.credited > 0);
     settle({ game: "Hi-Lo Card", bet: amt, winAmount: r.credited, result: r.text });
   }

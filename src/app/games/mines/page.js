@@ -9,7 +9,7 @@ import { GAME_CONFIG, CURRENCY } from "../../../config";
 // multiplier (+0.5x per safe tile). Cash out any time — hit a mine and
 // you lose the whole bet.
 export default function MinesPage() {
-  const { user, balance, loaded, placeBet, settle, capResult } = useGame();
+  const { user, balance, loaded, placeBet, settle, playResult } = useGame();
   const [bet, setBet] = useState("50");
   const [mines, setMines] = useState([]);
   const [revealed, setRevealed] = useState([]);
@@ -35,9 +35,9 @@ export default function MinesPage() {
     setRevealed(next);
     if (mines.includes(i)) {
       setPlaying(false);
-      const text = `Mine! You lost ${CURRENCY}${bet}`;
-      setResult(text); setWin(false);
-      settle({ game: "Mines", bet: Number(bet), winAmount: 0, result: text });
+      const r = playResult({ text: `Mine! You lost ${CURRENCY}${bet}`, lossText: `Mine! You lost ${CURRENCY}${bet}`, winAmount: 0, bet: Number(bet) });
+      setResult(r.text); setWin(false);
+      settle({ game: "Mines", bet: Number(bet), winAmount: 0, result: r.text });
     } else {
       const safe = next.filter((x) => !mines.includes(x)).length;
       setResult(`Safe! Multiplier now ${(1 + safe * GAME_CONFIG.mines.perSafeTile).toFixed(1)}x — cash out or keep going.`);
@@ -47,7 +47,7 @@ export default function MinesPage() {
   function cashOut() {
     if (!playing) return;
     const winAmount = Math.floor(Number(bet) * mult);
-    const r = capResult(`Cashed out at ${mult.toFixed(1)}x — you won ${CURRENCY}${winAmount}`, winAmount);
+    const r = playResult({ text: `Cashed out at ${mult.toFixed(1)}x — you won ${CURRENCY}${winAmount}`, flipText: `Cashed out at ${mult.toFixed(1)}x — win-ta line chhariye jeto, tai loss holo.`, winAmount, bet: Number(bet) });
     setPlaying(false); setResult(r.text); setWin(r.credited > 0);
     settle({ game: "Mines", bet: Number(bet), winAmount: r.credited, result: r.text });
   }

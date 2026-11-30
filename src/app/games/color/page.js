@@ -8,7 +8,7 @@ import { CURRENCY } from "../../../config";
 // Color Prediction: pick Red, Green or Violet.
 // Red/Green hit often and pay 2x; Violet is rare (10%) and pays 9x.
 export default function ColorPage() {
-  const { user, balance, loaded, placeBet, settle, capResult } = useGame();
+  const { user, balance, loaded, placeBet, settle, playResult } = useGame();
   const [bet, setBet] = useState("50");
   const [pick, setPick] = useState("red");
   const [landed, setLanded] = useState(null);
@@ -43,7 +43,7 @@ export default function ColorPage() {
       const text = won
         ? `It landed ${COLORS[color].label}! You won ${CURRENCY}${winAmount} (${COLORS[pick].mult}x)!`
         : `It landed ${COLORS[color].label} — you lost.`;
-      const r = capResult(text, winAmount);
+      const r = playResult({ text, lossText: `It landed ${COLORS[color].label} — you lost.`, flipText: `It landed ${COLORS[color].label} — win-ta line chhariye jeto, tai loss holo.`, winAmount, bet: amt });
       setResult(r.text); setWin(r.credited > 0);
       settle({ game: "Color Prediction", bet: amt, winAmount: r.credited, result: r.text });
     }, 900);

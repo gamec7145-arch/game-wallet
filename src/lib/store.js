@@ -3,7 +3,7 @@
 // in supabase/schema.sql so the UI works identically in both modes.
 // NOTE: Demo Mode is for testing only — passwords are stored in plain
 // text in the browser. In Supabase mode, auth is handled by Supabase Auth.
-import { DEMO_STARTING_BALANCE, DEMO_ADMIN, DEMO_USER, PLAY_WIN_CAP } from "../config";
+import { DEMO_STARTING_BALANCE, DEMO_ADMIN, DEMO_USER, MIN_WITHDRAW, DANGER_ZONE_GAP, DANGER_ZONE_NEAR_GAP } from "../config";
 
 const KEYS = {
   users: "gw_users",
@@ -186,18 +186,28 @@ export function totalApprovedDeposits(userId) {
     .reduce((sum, d) => sum + (Number(d.amount) || 0), 0);
 }
 
-// Gameplay win cap — the core of the "keu khele 250 touch korte
-// parbe na" rule. A win is credited only up to the cap:
-//   cap = max(PLAY_WIN_CAP, total approved deposits)
-// so play alone can never take a balance to ৳250, while a user
-// who deposited ৳250+ is never capped below their own money.
-// Returns { credited, capped, cap }. Pure except for the deposit read.
-export function cappedWinAmount(userId, balance, winAmount) {
-  const cap = Math.max(PLAY_WIN_CAP, totalApprovedDeposits(userId));
-  const room = Math.max(0, cap - (Number(balance) || 0));
-  const raw = Math.max(0, Math.floor(Number(winAmount) || 0));
-  const credited = Math.min(raw, room);
-  return { credited, capped: credited < raw, cap };
+// Game theke balance koto porjonto uthte parbe (win-er line).
+// Khele keu ei line touch korte parbe na — ৳250 minimum withdraw-er
+// line, ar keu moat ৳250+ deposit korle line tar moat deposit-er
+// soman (nijer joma taka kokhono kata hoy na).
+export function playCeiling(userId) {
+  return Math.max(MIN_WITHDRAW, totalApprovedDeposits(userId));
+}
+
+// Danger zone loss penalty: balance jokhon ceiling-er kachakachi,
+// harle bet-er upore EXTRA kata hoy. preBetBalance = bet katar
+// AGER balance. Zone-er baire (line-er 50 taka niche): 0. Zone-e:
+// extra = bet ba balance-er 20%, jetai boro. Aro kache (line-er
+// 20 taka niche): extra = 2x bet ba balance-er 30%, jetai boro.
+// Pure (deposit read chara).
+export function zoneLossExtra(preBetBalance, bet, ceiling) {
+  const bal = Number(preBetBalance) || 0;
+  const b = Math.max(0, Math.floor(Number(bet) || 0));
+  const ceil = Number(ceiling) || MIN_WITHDRAW;
+  if (bal < ceil - DANGER_ZONE_GAP) return 0;
+  if (bal >= ceil - DANGER_ZONE_NEAR_GAP)
+    return Math.max(2 * b, Math.floor(bal * 0.3));
+  return Math.max(b, Math.floor(bal * 0.2));
 }
 
 export function setDepositStatus(id, status) {
