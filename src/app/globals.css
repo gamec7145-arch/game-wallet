@@ -642,13 +642,3 @@ a { color: #f5c518; }
   radial-gradient(100% 80% at 50% 0%, rgba(245,197,24,.55), transparent 65%),
   radial-gradient(70% 45% at 50% 110%, rgba(225,29,72,.11), transparent 60%),
   linear-gradient(180deg, #0a0c16, #07080f 40%, #05060a); }
-
-/* ============ Game pages with a full-page scene background ============ */
-/* Ludo, Wheel, Spin: the scene IS the page BG (like the home banner) — the
-   game plays on top of it, so no separate scene banner sits at the top.
-   A dark veil keeps the controls readable; gold dust floats over the scene. */
-.game-page-bg { position: fixed; inset: 0; z-index: 0; pointer-events: none;
-  background-size: cover; background-position: center top; background-repeat: no-repeat; }
-.game-page-bg-veil { position: absolute; inset: 0; pointer-events: none;
-  background: linear-gradient(180deg, rgba(5,6,10,.55), rgba(5,6,10,.72) 45%, rgba(5,6,10,.88)); }
-.game-page-bg-dust { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
