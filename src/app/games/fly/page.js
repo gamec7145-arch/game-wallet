@@ -75,8 +75,11 @@ export default function FlyPage() {
     return () => clearInterval(t);
   }, []);
 
-  const px = Math.min(88, (mult - 1) * 14);
-  const py = Math.min(72, Math.pow(mult - 1, 1.4) * 9);
+  // Plane sits exactly on the trail tip (trail starts at x=4, y=8) — before this
+  // the plane lagged 4% left and 8% below the trail end, and at rest its tail
+  // touched the stage's left edge.
+  const px = Math.min(88, 4 + (mult - 1) * 14);
+  const py = Math.min(72, 8 + Math.pow(mult - 1, 1.4) * 9);
 
   function setAmount(i, v) {
     setAmounts((a) => a.map((x, j) => (j === i ? v : x)));
