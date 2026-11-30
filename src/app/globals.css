@@ -571,3 +571,36 @@ h2 { background: linear-gradient(90deg, #fde68a, #f5c518); -webkit-background-cl
 .hero { background: linear-gradient(135deg, #141a2e, #1a1405 55%, #2a0a12); }
 .hero-stats strong, .drawer-balance { color: #f5c518; }
 .bottom-nav { background: linear-gradient(180deg, #0b0d18, #07080f); border-top: 1px solid rgba(245,197,24,.38); }
+
+/* ============ Cinematic fix-up (browser check 15:52) ============ */
+
+/* Stronger warm gold glow at the very top of the page. */
+.site-bg { background:
+  radial-gradient(90% 55% at 50% -5%, rgba(245,197,24,.30), transparent 60%),
+  radial-gradient(70% 45% at 50% 110%, rgba(225,29,72,.11), transparent 60%),
+  linear-gradient(180deg, #0a0c16, #07080f 40%, #05060a); }
+
+/* Double frame on game cards too (they use .game-card, not .card). */
+.game-card { position: relative; background: linear-gradient(180deg, #141a2e, #0c1120); border: 1px solid rgba(245,197,24,.34);
+  box-shadow: 0 12px 32px rgba(0,0,0,.55), inset 0 1px 0 rgba(245,197,24,.14); }
+.game-card::before { content: ""; position: absolute; inset: 6px; border: 1px solid rgba(245,197,24,.20); border-radius: 9px; pointer-events: none; z-index: 1; }
+.game-card::after { content: ""; position: absolute; top: 0; left: 24px; right: 24px; height: 2px;
+  background: linear-gradient(90deg, transparent, rgba(245,197,24,.75), transparent); pointer-events: none; z-index: 1; }
+.game-card:hover, .game-card-detailed:hover { border-color: rgba(245,197,24,.7); }
+
+/* Gold bet buttons on game pages (they use .aviator-bet-btn, not .btn). */
+.aviator-bet-btn { background: linear-gradient(180deg, #fde68a, #f5c518 45%, #d97706); color: #1a1005; border: 1px solid rgba(253,230,138,.65); box-shadow: 0 6px 20px rgba(245,197,24,.35), inset 0 1px 0 rgba(255,255,255,.55); }
+.aviator-bet-btn:hover { filter: brightness(1.08); }
+.aviator-cashout-btn { background: linear-gradient(180deg, #fca5a5, #dc2626 45%, #991b1b); color: #fff; border: 1px solid rgba(254,202,202,.5); box-shadow: 0 6px 20px rgba(220,38,38,.4); }
+
+/* Gold for the remaining green accents: balances, win amounts, links, logo. */
+.balance { color: #f5c518; }
+.win { color: #f5c518; }
+a { color: #f5c518; }
+.brand, .nav .brand { color: #f5c518; }
+.hamburger:hover { border-color: #f5c518; }
+.aviator-logo { background: linear-gradient(90deg, #fff7d6, #f5c518 55%, #f59e0b); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 2px 10px rgba(245,197,24,.35)); }
+
+/* Banner readability: dark scrim panel behind the banner text. */
+.banner-content { background: linear-gradient(90deg, rgba(0,0,0,.68), rgba(0,0,0,.35) 70%, transparent); padding: 16px 20px; border-radius: 16px; }
+.banner-sub { text-shadow: 0 2px 8px rgba(0,0,0,.9); }
