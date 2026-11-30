@@ -464,3 +464,52 @@ th, td { overflow-wrap: anywhere; word-break: break-word; }
   .admin-table-desktop { display: none; }
   .req-cards { display: block; }
 }
+
+/* ============ Cinematic upgrade — banner, gold dust, typography ============ */
+/* Typography: Archivo for UI, Cinzel for display, Bebas Neue for numbers,
+   Playfair Display for hero serif, Montserrat for buttons, Roboto Condensed
+   for the ticker, Lora for long reading text. */
+body { font-family: 'Archivo', 'Noto Sans Bengali', system-ui, sans-serif; }
+h1, h2, h3, .rn-logo-text, .brand-name { font-family: 'Cinzel', 'Noto Sans Bengali', serif; }
+.hero h1, .rn-hero h1 { font-family: 'Playfair Display', 'Cinzel', serif; }
+.btn { font-family: 'Montserrat', 'Archivo', sans-serif; font-weight: 700; }
+.ticker, .ticker-track { font-family: 'Roboto Condensed', 'Oswald', sans-serif; }
+.steps, .card p, .hero p { font-family: 'Lora', 'Archivo', serif; }
+.balance, .balance-chip, .aviator-mult-big, .aviator-amount, .slot-bet,
+.aviator-mult, .mult-big, .ludo-dice, .art-mult { font-family: 'Bebas Neue', 'Oswald', 'Archivo', sans-serif; letter-spacing: .5px; }
+
+/* Cinematic banner — taller, live gold dust, flying plane, vignette. */
+.banner-cinematic { min-height: 300px; }
+.banner-dust { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1; }
+.banner-vignette { position: absolute; inset: 0; z-index: 1; pointer-events: none;
+  background: linear-gradient(180deg, rgba(7,8,15,.15), transparent 30%, transparent 60%, rgba(7,8,15,.55)); }
+.banner-plane { position: absolute; top: 26px; left: -90px; z-index: 2; pointer-events: none;
+  filter: drop-shadow(0 8px 14px rgba(0,0,0,.55)); animation: planeFlyAcross 9s linear infinite; }
+.banner-plane svg { transform: rotate(-6deg); }
+@keyframes planeFlyAcross {
+  0% { transform: translateX(0) translateY(0); }
+  25% { transform: translateX(25vw) translateY(-14px); }
+  50% { transform: translateX(50vw) translateY(4px); }
+  75% { transform: translateX(75vw) translateY(-10px); }
+  100% { transform: translateX(110vw) translateY(0); }
+}
+.banner-cinematic .banner-content { position: relative; z-index: 3; }
+.banner-cinematic .banner-title { font-size: 34px; letter-spacing: .5px; }
+@media (max-width: 600px) {
+  .banner-cinematic { min-height: 260px; }
+  .banner-cinematic .banner-title { font-size: 24px; }
+  .banner-plane { top: 14px; }
+  .banner-plane svg { width: 56px; height: 28px; }
+}
+
+/* Game scene headers — cinematic SVG art on game pages. */
+.game-scene { border-radius: 14px; overflow: hidden; border: 1px solid #f5c51844;
+  box-shadow: 0 10px 30px rgba(0,0,0,.5); margin-bottom: 14px; }
+.game-scene img { display: block; width: 100%; height: auto; }
+
+/* WIN BIG showcase — rotating celebration scenes on the home page. */
+.win-showcase { margin: 18px 0 6px; }
+.win-scene { margin-bottom: 10px; }
+.win-showcase-foot { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.win-showcase-name { font-family: 'Bebas Neue', 'Oswald', sans-serif; font-size: 28px; letter-spacing: 2px; color: #f5c518; }
+.win-showcase-foot .banner-dots { margin-left: auto; }

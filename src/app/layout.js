@@ -1,4 +1,5 @@
 import "./globals.css";
+import "./fonts.css";
 import Navbar from "../components/Navbar";
 import BottomNav from "../components/BottomNav";
 import RegisterSW from "../components/RegisterSW";

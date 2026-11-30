@@ -5,3 +5,9 @@ out
 .env.local
 .vercel
 .DS_Store
+
+# RN777 fonts: binary TTFs are NOT committed — they are rebuilt at build
+# time (npm run prebuild) from the base64 JSONs in scripts/fonts/.
+public/fonts/*.ttf
+
+public/art/*.svg
