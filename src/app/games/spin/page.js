@@ -83,7 +83,10 @@ export default function SpinPage() {
     setStrips(newStrips);
     setPos(0);
     setSpinning(true); setResult("Spinning…"); setWin(null);
-    setTimeout(() => setPos((newStrips[0].length - 3) * 96), 40);
+    setTimeout(() => {
+      const symH = document.querySelector(".slot-symbol")?.offsetHeight || 96;
+      setPos((newStrips[0].length - 3) * symH);
+    }, 40);
     setTimeout(() => {
       const mid = final.map((f) => f[1]);
       const top = final.map((f) => f[0]);
@@ -121,7 +124,7 @@ export default function SpinPage() {
             <div key={i} className="slot-reel slot-reel-tall">
               <div className="slot-strip" style={{ transform: `translateY(-${pos}px)`, transitionDuration: `${durations[i]}s` }}>
                 {strip.map((s, j) => (
-                  <div key={j} className="slot-symbol">{s}</div>
+                  <div key={j} className={`slot-symbol ${s.length > 1 ? "slot-symbol-long" : ""}`}>{s}</div>
                 ))}
               </div>
               <div className="slot-payline" />

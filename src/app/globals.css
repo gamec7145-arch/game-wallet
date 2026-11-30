@@ -666,3 +666,17 @@ a { color: #f5c518; }
 .slot-reel { width: 110px; height: 96px; }
 .slot-reel-tall { height: 288px; }
 .slot-spin-btn { width: 88px; height: 88px; font-size: 42px; }
+
+/* ============ Spin fix: BAR fits + wider reels on desktop ============ */
+/* "BAR" is 3 chars — at 60px it is wider than the 110px reel and gets cut.
+   Long symbols render smaller so they always fit inside the reel. */
+.slot-symbol-long { font-size: 34px; }
+/* Desktop: reels widen to fill the panel like the Ludo board (150px each,
+   384px tall). The strip offset is measured from the real symbol height in
+   JS, so the spin math stays correct at either size. */
+@media (min-width: 700px) {
+  .slot-symbol { height: 128px; font-size: 80px; }
+  .slot-symbol-long { font-size: 44px; }
+  .slot-reel { width: 150px; height: 128px; }
+  .slot-reel-tall { height: 384px; }
+}
