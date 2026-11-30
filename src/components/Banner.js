@@ -55,7 +55,7 @@ function BannerPlane() {
 export default function Banner() {
   const [i, setI] = useState(0);
   useEffect(() => {
-    const t = setInterval(() => setI((v) => (v + 1) % SLIDES.length), 4500);
+    const t = setInterval(() => setI((v) => (v + 1) % SLIDES.length), 7000);
     return () => clearInterval(t);
   }, []);
   const s = SLIDES[i];

@@ -604,3 +604,29 @@ a { color: #f5c518; }
 /* Banner readability: dark scrim panel behind the banner text. */
 .banner-content { background: linear-gradient(90deg, rgba(0,0,0,.68), rgba(0,0,0,.35) 70%, transparent); padding: 16px 20px; border-radius: 16px; }
 .banner-sub { text-shadow: 0 2px 8px rgba(0,0,0,.9); }
+
+/* ============ Cinematic fix-up round 2 (browser check 15:59) ============ */
+
+/* Top gold glow: translucent header (with blur) so the glow shows through it. */
+.rn-header { background: linear-gradient(180deg, rgba(11,13,24,.82), rgba(7,8,15,.68)); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
+.site-bg { background:
+  radial-gradient(95% 70% at 50% -8%, rgba(245,197,24,.38), transparent 62%),
+  radial-gradient(70% 45% at 50% 110%, rgba(225,29,72,.11), transparent 60%),
+  linear-gradient(180deg, #0a0c16, #07080f 40%, #05060a); }
+
+/* Centered short gold dash on every framed card (clearly visible, not on the edge). */
+.card::after, .game-card::after { top: 10px; left: 50%; right: auto; transform: translateX(-50%); width: 84px; height: 3px; border-radius: 999px;
+  background: linear-gradient(90deg, transparent, #f5c518, transparent); box-shadow: 0 0 10px rgba(245,197,24,.6); }
+
+/* Fly: gold balance + gold-framed bet panels. */
+.aviator-balance { color: #f5c518; }
+.aviator-panel { position: relative; background: linear-gradient(180deg, #1a2236, #121829); border: 1px solid rgba(245,197,24,.34);
+  box-shadow: 0 12px 32px rgba(0,0,0,.55), inset 0 1px 0 rgba(245,197,24,.14); }
+.aviator-panel::before { content: ""; position: absolute; inset: 6px; border: 1px solid rgba(245,197,24,.20); border-radius: 10px; pointer-events: none; }
+.aviator-panel::after { content: ""; position: absolute; top: 10px; left: 50%; transform: translateX(-50%); width: 84px; height: 3px; border-radius: 999px;
+  background: linear-gradient(90deg, transparent, #f5c518, transparent); box-shadow: 0 0 10px rgba(245,197,24,.6); pointer-events: none; }
+
+/* Banner: full-slide dark gradient overlay so every title stays readable. */
+.banner-slide::before { content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none;
+  background: linear-gradient(90deg, rgba(0,0,0,.78), rgba(0,0,0,.5) 60%, transparent 85%); }
+.banner-content { background: none; padding: 0; }

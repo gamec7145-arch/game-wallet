@@ -23,7 +23,7 @@ const GAMES = [
 export default function WinShowcase() {
   const [i, setI] = useState(0);
   useEffect(() => {
-    const t = setInterval(() => setI((v) => (v + 1) % GAMES.length), 4000);
+    const t = setInterval(() => setI((v) => (v + 1) % GAMES.length), 6000);
     return () => clearInterval(t);
   }, []);
   const g = GAMES[i];
