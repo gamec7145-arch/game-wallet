@@ -177,12 +177,23 @@ th, td { border-bottom: 1px solid #1e293b; padding: 8px 4px; text-align: left; }
 .hist-big { color: #f472b6; }
 .aviator-funmode { background: linear-gradient(180deg, #fbbf24, #d97706); color: #111827; text-align: center; font-weight: 900; font-size: 18px; letter-spacing: 1px; padding: 7px; border-radius: 14px 14px 0 0; }
 .aviator-stage { position: relative; height: 300px; overflow: hidden; border-radius: 0 0 16px 16px;
-  background: repeating-conic-gradient(from 0deg at 50% 108%, #1c1c30 0deg 9deg, #0d0d1c 9deg 18deg); }
+  background:
+    radial-gradient(ellipse 62% 58% at 50% 42%, rgba(37, 99, 235, .45), rgba(37, 99, 235, .12) 55%, transparent 78%),
+    repeating-conic-gradient(from -25deg at 0% 100%, #1b1b2f 0deg 7deg, #0b0b18 7deg 14deg); }
 .aviator-trail { position: absolute; inset: 0; width: 100%; height: 100%; }
-.aviator-mult-big { position: absolute; left: 50%; top: 44%; transform: translate(-50%, -50%); font-size: 62px; font-weight: 900; color: #fff; text-shadow: 0 4px 24px rgba(0,0,0,.8); z-index: 2; white-space: nowrap; }
-.aviator-plane { position: absolute; font-size: 36px; z-index: 3; transition: left .12s linear, bottom .12s linear; }
+.aviator-mult-big { position: absolute; left: 50%; top: 44%; transform: translate(-50%, -50%); font-size: 72px; font-weight: 900; color: #fff; text-shadow: 0 0 32px rgba(59, 130, 246, .65), 0 4px 24px rgba(0,0,0,.85); z-index: 2; white-space: nowrap; }
+.aviator-plane { position: absolute; font-size: 36px; z-index: 3; transition: left .12s linear, bottom .12s linear; filter: drop-shadow(0 0 10px rgba(225, 29, 72, .55)); }
+.aviator-plane svg { transform: rotate(-16deg); }
+.propeller { animation: propSpin .14s linear infinite; transform-box: fill-box; transform-origin: center; }
+@keyframes propSpin { to { transform: rotate(360deg); } }
 .aviator-plane-crashed { animation: planeCrash .8s ease-in forwards; }
-.aviator-players { position: absolute; right: 10px; bottom: 10px; background: rgba(0,0,0,.55); color: #fff; padding: 5px 12px; border-radius: 20px; font-size: 13px; z-index: 2; }
+.aviator-players { position: absolute; right: 10px; bottom: 10px; background: rgba(0,0,0,.55); color: #fff; padding: 4px 12px 4px 6px; border-radius: 20px; font-size: 13px; z-index: 2; display: flex; align-items: center; }
+.aviator-avatars { display: inline-flex; }
+.aviator-avatar { width: 24px; height: 24px; border-radius: 50%; border: 2px solid #fff; margin-left: -8px; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.aviator-avatar:first-child { margin-left: 0; }
+.aviator-avatar svg { width: 13px; height: 13px; }
+.av-plane { background: #f59e0b; } .av-star { background: #38bdf8; } .av-bolt { background: #a78bfa; }
+.aviator-players-count { font-weight: 800; font-size: 15px; margin-left: 7px; }
 .aviator-panel { background: #1e293b; border-radius: 14px; padding: 12px; margin-top: 12px; }
 .aviator-panel-tabs { display: flex; gap: 8px; }
 .aviator-tab { background: #334155; color: #cbd5e1; padding: 6px 20px; border-radius: 20px; font-size: 13px; font-weight: 700; }

@@ -150,7 +150,16 @@ export default function FlyPage() {
 
       <div className="aviator-stage">
         <svg className="aviator-trail" viewBox="0 0 100 100" preserveAspectRatio="none">
-          <polyline points={trail.map((p) => `${p.x},${100 - p.y}`).join(" ")} fill="none" stroke="#e11d48" strokeWidth="1.6" strokeLinejoin="round" />
+          <defs>
+            <linearGradient id="trailFill" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor="#e11d48" stopOpacity="0.5" />
+              <stop offset="100%" stopColor="#e11d48" stopOpacity="0.02" />
+            </linearGradient>
+          </defs>
+          {trail.length > 1 && (
+            <polygon points={`4,100 ${trail.map((p) => `${p.x},${100 - p.y}`).join(" ")} ${trail[trail.length - 1].x},100`} fill="url(#trailFill)" />
+          )}
+          <polyline points={trail.map((p) => `${p.x},${100 - p.y}`).join(" ")} fill="none" stroke="#e11d48" strokeWidth="2" strokeLinejoin="round" />
         </svg>
         <div className="aviator-mult-big" style={{ color: crashed ? "#ef4444" : "#fff" }}>
           {crashed ? `FLEW AWAY` : `${mult.toFixed(2)}x`}
@@ -159,9 +168,29 @@ export default function FlyPage() {
           className={`aviator-plane ${flying ? "aviator-plane-flying" : ""} ${crashed ? "aviator-plane-crashed" : ""}`}
           style={crashed ? { left: `${px}%`, bottom: "4%" } : { left: `${px}%`, bottom: `${py}%` }}
         >
-          {crashed ? "X" : (<svg viewBox="0 0 64 32" width="44" height="22" aria-hidden="true"><path d="M2 18 L62 2 L44 30 L34 20 Z" fill="#e11d48" /></svg>)}
+          {crashed ? "X" : (
+            <svg viewBox="0 0 80 40" width="56" height="28" aria-hidden="true">
+              <path d="M10 24 L4 6 L14 20 Z" fill="#be123c" />
+              <path d="M28 20 L22 30 L34 28 Z" fill="#be123c" />
+              <path d="M6 26 Q14 14 34 13 L60 15 Q72 16 74 21 Q72 26 58 27 L26 28 Q10 28 6 26 Z" fill="#e11d48" />
+              <path d="M34 14 L42 2 L50 2 L46 14 Z" fill="#fb7185" />
+              <ellipse cx="54" cy="18" rx="7" ry="4" fill="#bae6fd" />
+              <g className="propeller">
+                <ellipse cx="76" cy="21" rx="1.8" ry="11" fill="#fda4af" />
+                <ellipse cx="76" cy="21" rx="11" ry="1.8" fill="#fda4af" />
+                <circle cx="76" cy="21" r="2.6" fill="#9f1239" />
+              </g>
+            </svg>
+          )}
         </div>
-        <div className="aviator-players">{players} playing</div>
+        <div className="aviator-players">
+          <span className="aviator-avatars">
+            <span className="aviator-avatar av-plane"><svg viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M2 16 L22 4 L14 22 L11 14 Z" /></svg></span>
+            <span className="aviator-avatar av-star"><svg viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M12 2 L15 9 L22 9 L16.5 13.5 L18.5 21 L12 16.5 L5.5 21 L7.5 13.5 L2 9 L9 9 Z" /></svg></span>
+            <span className="aviator-avatar av-bolt"><svg viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M13 2 L4 14 L11 14 L9 22 L20 9 L13 9 Z" /></svg></span>
+          </span>
+          <span className="aviator-players-count">{players}</span>
+        </div>
       </div>
 
       <BetPanel index={0} amount={amounts[0]} setAmount={(v) => setAmount(0, v)} flying={flying} placed={panels[0].placed} cashedOut={panels[0].cashedOut} winAmount={panels[0].winAmount} onBet={() => placePanel(0)} onCashOut={() => cashOutPanel(0)} disabled={false} />
