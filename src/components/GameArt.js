@@ -73,6 +73,74 @@ export default function GameArt({ art, glyph, color, color2 }) {
       <div className="art-carrom"><span className="art-pocket" /><span className="art-coin-sm" /><span className="art-coin-sm art-coin-sm2" /></div>
     </div>
   );
+  if (art === "plinko") return (
+    <div className="game-art" style={bg}>
+      <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 5, position: "relative", zIndex: 2 }}>
+        <span style={{ color: "#fff", fontSize: 14, letterSpacing: 8 }}>●</span>
+        <span style={{ color: "#fff", fontSize: 14, letterSpacing: 8, opacity: .8 }}>● ●</span>
+        <span style={{ color: "#fff", fontSize: 14, letterSpacing: 8, opacity: .6 }}>● ● ●</span>
+      </div>
+      <div className="art-mult">10x</div>
+    </div>
+  );
+  if (art === "andar-bahar") return (
+    <div className="game-art" style={bg}>
+      <div className="art-cards"><span className="art-card">A</span><span className="art-card art-card-2">B</span></div>
+    </div>
+  );
+  if (art === "dragon-tiger") return (
+    <div className="game-art" style={bg}>
+      <div className="art-cards"><span className="art-card">D</span><span className="art-card art-card-2">T</span></div>
+    </div>
+  );
+  if (art === "limbo") return (
+    <div className="game-art" style={bg}>
+      <div className="art-big">{glyph}</div>
+      <div className="art-sub">1.5x — 10x</div>
+    </div>
+  );
+  if (art === "tower") return (
+    <div className="game-art" style={bg}>
+      <div className="art-mines">
+        {["·", "·", "·", "◆", "·", "·", "·", "·", "·"].map((s, i) => (
+          <span key={i} className={s === "◆" ? "art-gem" : "art-tile"}>{s === "◆" ? "◆" : ""}</span>
+        ))}
+      </div>
+    </div>
+  );
+  if (art === "keno") return (
+    <div className="game-art" style={bg}>
+      <div className="art-big">{glyph}</div>
+      <div className="art-sub">1 — 20</div>
+    </div>
+  );
+  if (art === "jhandi-munda") return (
+    <div className="game-art" style={bg}>
+      <div style={{ display: "flex", gap: 6, position: "relative", zIndex: 2 }}>
+        {["♛", "⚓", "♥", "◆", "♣", "♠"].map((s, i) => (
+          <span key={i} style={{ width: 36, height: 36, borderRadius: "50%", background: "rgba(0,0,0,.45)", border: "2px solid rgba(255,255,255,.4)", color: "#fff", fontSize: 17, fontWeight: 900, display: "flex", alignItems: "center", justifyContent: "center" }}>{s}</span>
+        ))}
+      </div>
+    </div>
+  );
+  if (art === "roulette") return (
+    <div className="game-art" style={bg}>
+      <div className="art-wheel"><span>0</span></div>
+    </div>
+  );
+  if (art === "penalty") return (
+    <div className="game-art" style={bg}>
+      <div style={{ width: 150, height: 64, border: "3px solid #fff", borderBottom: "none", borderRadius: "8px 8px 0 0", position: "relative", zIndex: 2, display: "flex", alignItems: "flex-end", justifyContent: "center" }}>
+        <span style={{ color: "#fff", fontSize: 26, fontWeight: 900 }}>●</span>
+      </div>
+      <div style={{ width: 170, height: 8, background: "#16a34a", borderRadius: 4, position: "relative", zIndex: 2 }} />
+    </div>
+  );
+  if (art === "baccarat") return (
+    <div className="game-art" style={bg}>
+      <div className="art-cards"><span className="art-card">P</span><span className="art-card art-card-2">B</span></div>
+    </div>
+  );
   return (
     <div className="game-art" style={bg}><div className="art-big">{glyph}</div></div>
   );

@@ -7,8 +7,8 @@ import { GameScene } from "../../components/GameScene";
 // casino-hall scene. Pure vector art — no photos, no videos.
 // Ludo, Wheel and Spin have NO scene header — the game itself (board / wheel /
 // reels) is the page's main visual, big like the scene was.
-const GAME_SLUGS = ["fly", "spin", "dice", "mines", "wheel", "coin", "color", "number", "hilo", "rps", "ludo", "carrom"];
-const NO_SCENE_GAMES = ["ludo", "wheel", "spin"];
+const GAME_SLUGS = ["fly", "spin", "dice", "mines", "wheel", "coin", "color", "number", "hilo", "rps", "ludo", "carrom", "plinko", "andar-bahar", "dragon-tiger", "limbo", "tower", "keno", "jhandi-munda", "roulette", "penalty", "baccarat"];
+const NO_SCENE_GAMES = ["ludo", "wheel", "spin", "plinko", "andar-bahar", "dragon-tiger", "limbo", "tower", "keno", "jhandi-munda", "roulette", "penalty", "baccarat"];
 
 export default function GamesLayout({ children }) {
   const path = usePathname();
