@@ -502,10 +502,18 @@ h1, h2, h3, .rn-logo-text, .brand-name { font-family: 'Cinzel', 'Noto Sans Benga
   .banner-plane svg { width: 56px; height: 28px; }
 }
 
-/* Game scene headers — cinematic SVG art on game pages. */
-.game-scene { border-radius: 14px; overflow: hidden; border: 1px solid #f5c51844;
-  box-shadow: 0 10px 30px rgba(0,0,0,.5); margin-bottom: 14px; }
-.game-scene img { display: block; width: 100%; height: auto; }
+/* Game scene headers — cinematic SVG art on game pages.
+   The gradient + shimmer sit BEHIND the image, so while a 200-600KB SVG is
+   still loading (slow first paint) the hero shows a designed gold glow
+   instead of a blank dark panel. Once the image loads it covers them. */
+.game-scene { position: relative; border-radius: 14px; overflow: hidden; border: 1px solid #f5c51844;
+  box-shadow: 0 10px 30px rgba(0,0,0,.5); margin-bottom: 14px; min-height: 180px;
+  background: linear-gradient(135deg, #1a1405, #07080f 55%, #2a0a12); }
+.game-scene::before { content: ""; position: absolute; inset: 0;
+  background: radial-gradient(120% 120% at 50% 0%, rgba(245,197,24,.32), transparent 60%);
+  animation: sceneShimmer 2.2s ease-in-out infinite; }
+@keyframes sceneShimmer { 0%, 100% { opacity: .55; } 50% { opacity: 1; } }
+.game-scene img { position: relative; z-index: 1; display: block; width: 100%; height: auto; }
 
 /* WIN BIG showcase — rotating celebration scenes on the home page. */
 .win-showcase { margin: 18px 0 6px; }
