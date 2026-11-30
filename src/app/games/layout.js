@@ -14,7 +14,7 @@ import SimilarGames from "../../components/SimilarGames";
 // Under every game page: an info strip (RTP / Min Bet / Max Win / Category /
 // Playing) and Similar Games, so a player keeps playing instead of leaving.
 const GAME_SLUGS = ["fly", "spin", "dice", "mines", "wheel", "coin", "color", "number", "hilo", "rps", "ludo", "carrom", "plinko", "andar-bahar", "dragon-tiger", "limbo", "tower", "keno", "jhandi-munda", "roulette", "penalty", "baccarat"];
-const NO_SCENE_GAMES = ["ludo", "wheel", "spin", "plinko", "andar-bahar", "dragon-tiger", "limbo", "tower", "keno", "jhandi-munda", "roulette", "penalty", "baccarat"];
+const NO_SCENE_GAMES = ["ludo", "wheel", "spin", "fly", "plinko", "andar-bahar", "dragon-tiger", "limbo", "tower", "keno", "jhandi-munda", "roulette", "penalty", "baccarat"];
 
 export default function GamesLayout({ children }) {
   const path = usePathname();

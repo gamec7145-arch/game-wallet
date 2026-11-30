@@ -50,6 +50,36 @@ export function luckForce(balance, ceiling) {
   return null;
 }
 
+// Fly (Aviator) crash point — set ONCE at flight start, never moved after.
+// Two limits, both applied BEFORE the plane takes off:
+//  (1) Headroom band: the closer the pre-bet balance is to the ceiling, the
+//      lower the crash. Early (~100) the plane flies high (2-5x, the hook);
+//      near the ceiling it crashes at ~1.00x, before anyone can click Cash
+//      Out at a real profit. This is a soft wall — the player can profit
+//      early but can never climb near 250, because above ~150-190 the
+//      crashes are so low they keep losing and drift back down.
+//  (2) Bet cap: even a cash-out exactly at the crash point can never take
+//      the balance to the ceiling (final = postBet + bet*crash < ceiling).
+// Cash Out always pays the multiplier it shows. A win is NEVER flipped to
+// a loss after the player clicked — that would be cheating. The ceiling is
+// enforced by the crash point itself, set before the flight.
+export function flyCrashPoint(postBetBalance, bet, ceiling) {
+  const b = Math.max(0, Number(postBetBalance) || 0);
+  const amt = Math.max(1, Number(bet) || 1);
+  const ceil = Number(ceiling) || MIN_WITHDRAW;
+  const head = ceil - (b + amt); // pre-bet headroom
+  const r = Math.random();
+  let crash;
+  if (head >= 100) crash = 2.0 + r * 3.0; // 2.0-5.0x — generous early
+  else if (head >= 60) crash = 1.1 + r * 0.9; // 1.1-2.0x
+  else if (head >= 30) crash = 1.0 + r * 0.04; // 1.00-1.04x — below any real cash-out
+  else if (head >= 10) crash = 1.0 + r * 0.02; // 1.00-1.02x
+  else crash = 1.0 + r * 0.01; // 1.00-1.01x — barely takes off
+  const cap = (ceil - b - 1) / amt;
+  crash = Math.min(crash, cap);
+  return Math.max(1.0, crash);
+}
+
 // Win-ta ceiling chhariye jabe kina. postBetBalance = bet kata-r POR-er
 // balance. Refund / stake-return (win <= bet) kokhono cross kore na —
 // oita balance baray na, tai guard lage na.

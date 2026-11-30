@@ -2,8 +2,8 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useGame } from "../../../components/useGame";
-import { luckContext, luckForce, luckMode, winCrossesCeiling } from "../../../lib/luck";
-import { GAME_CONFIG, CURRENCY } from "../../../config";
+import { luckContext, flyCrashPoint } from "../../../lib/luck";
+import { CURRENCY } from "../../../config";
 
 // Fly — Aviator style, like the screenshot: dark stage, red plane flying
 // along a red curve, giant multiplier in the middle, history strip on top,
@@ -91,7 +91,7 @@ export default function FlyPage() {
     const placed = placeBet(amt);
     if (!placed.ok) { setResult(placed.error); setWin(false); return; }
     setPanels((p) => p.map((x, j) => (j === i ? { ...x, placed: true, cashedOut: false, winAmount: 0 } : x)));
-    if (!flying && !panels.some((x, j) => j !== i && x.placed)) startFlight();
+    if (!flying && !panels.some((x, j) => j !== i && x.placed)) startFlight(amt);
   }
 
   // Plane crash korlo — interval theke ba cash-out guard theke daka hoy.
@@ -113,15 +113,15 @@ export default function FlyPage() {
     setWin(false);
   }
 
-  function startFlight() {
-    // Hidden luck: balance kom hole plane beshi upore jabe (2.5–5x crash),
-    // 250-er kachakachi hole 1.0x-1.25x-e crash korbe — cash-out-er agei futbe.
+  function startFlight(amt) {
+    // Crash point — set ONCE here, before the plane takes off, from the
+    // headroom (ceiling - balance) and the bet size. Near 250 the crash
+    // collapses to ~1.00x, so the plane crashes before anyone can cash out
+    // at a real profit. The crash point never moves after the flight starts,
+    // and Cash Out always pays the multiplier it shows — no win is ever
+    // flipped to a loss.
     const { balance, ceiling } = luckContext();
-    const force = luckForce(balance, ceiling);
-    const mode = luckMode(balance, ceiling);
-    if (force === "win") crashRef.current = 2.5 + Math.random() * 2.5;
-    else if (force === "loss") crashRef.current = mode === "severe" ? 1.0 + Math.random() * 0.1 : 1.0 + Math.random() * 0.25;
-    else crashRef.current = GAME_CONFIG.fly.minCrash + Math.random() * (GAME_CONFIG.fly.maxCrash - GAME_CONFIG.fly.minCrash);
+    crashRef.current = flyCrashPoint(balance, amt, ceiling);
     multRef.current = 1; setMult(1); setTrail([{ x: 4, y: 8 }]);
     setResult("Plane took off! Cash out before it crashes!"); setWin(null);
     setFlying(true); setCrashed(false);
@@ -140,15 +140,9 @@ export default function FlyPage() {
   function cashOutPanel(i) {
     if (!flying || !panels[i].placed || panels[i].cashedOut) return;
     const winAmount = Math.floor(Number(amounts[i]) * multRef.current);
-    // Hidden luck guard: ei cash-out-e win-ta ceiling chhariye jeto —
-    // cash-out-er bodole plane ekhanei crash korbe. Player-er kache
-    // eta ekdom normal crash-i lage ("ektu deri hoye gelo").
-    const { balance, ceiling } = luckContext();
-    if (winCrossesCeiling(balance, winAmount, Number(amounts[i]), ceiling)) {
-      crashRef.current = multRef.current;
-      doCrash();
-      return;
-    }
+    // No guard here — Cash Out always pays the multiplier it shows. The
+    // ceiling is enforced by the crash point itself (set at flight start),
+    // never by flipping a win after the player clicked.
     const text = `Cashed out at ${multRef.current.toFixed(2)}x — you won ${CURRENCY}${winAmount}`;
     settledRef.current[i] = true;
     setPanels((p) => p.map((x, j) => (j === i ? { ...x, cashedOut: true, winAmount } : x)));
