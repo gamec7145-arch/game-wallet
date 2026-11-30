@@ -680,3 +680,16 @@ a { color: #f5c518; }
   .slot-reel { width: 150px; height: 128px; }
   .slot-reel-tall { height: 384px; }
 }
+
+/* ============ Spin payline fix + wider desktop reels ============ */
+/* The red payline is position:absolute but .slot-reel was NOT positioned,
+   so the line anchored to a higher ancestor and drifted off the middle row
+   when the reels grew taller. Anchor it to the reel itself (top 50% = the
+   middle row) and widen the desktop reels to fill the panel. */
+.slot-reel { position: relative; }
+@media (min-width: 700px) {
+  .slot-symbol { height: 150px; font-size: 94px; }
+  .slot-symbol-long { font-size: 52px; }
+  .slot-reel { width: 180px; height: 150px; }
+  .slot-reel-tall { height: 450px; }
+}
