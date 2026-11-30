@@ -5,8 +5,12 @@ import GameCard from "../components/GameCard";
 import Banner from "../components/Banner";
 import WinShowcase from "../components/WinShowcase";
 import AppInstall from "../components/AppInstall";
+import GameGrid from "../components/GameGrid";
+import Jackpot from "../components/Jackpot";
+import { LiveWinsTicker, LiveWinsFeed } from "../components/LiveWins";
 
-// Home page order: Banner, Hero, Popular Games, then How it works LAST.
+// Home page order: Banner, Live Wins ticker, Hero, Jackpot, Games
+// (filterable), Win Showcase, Live Wins feed, App Install, How it works.
 // No Demo Mode card and no Admin Panel link on the home page — the Admin
 // Panel is reachable only from the hamburger menu (Navbar drawer).
 export default function Home() {
@@ -14,8 +18,10 @@ export default function Home() {
     <div>
       <Banner />
 
+      <LiveWinsTicker />
+
       <div className="hero card rn-hero">
-        <div className="hero-badge">12 Games · Instant Withdraw</div>
+        <div className="hero-badge">22 Games · Instant Withdraw</div>
         <h1>{APP_NAME} <span className="gold-text">— Play. Win. Withdraw.</span></h1>
         <p>
           Sign up, add money with bKash / Nagad / Rocket, play games with your
@@ -29,23 +35,27 @@ export default function Home() {
           <Link href="/account" className="btn btn-secondary">My Account</Link>
         </div>
         <div className="hero-stats">
-          <span><strong>12</strong> Games</span>
+          <span><strong>22</strong> Games</span>
           <span><strong>৳{MIN_WITHDRAW}</strong> Min Withdraw</span>
           <span><strong>24/7</strong> Admin Support</span>
         </div>
       </div>
 
-      <div className="section-head">
-        <h2>Popular Games ({GAMES.length})</h2>
-        <Link href="/games" className="muted">View all →</Link>
-      </div>
-      <div className="grid grid-games">
-        {GAMES.map((g, i) => (
-          <GameCard key={g.slug} g={g} index={i} />
-        ))}
-      </div>
+      <Jackpot />
+
+      <GameGrid
+        games={GAMES}
+        title={
+          <div className="section-head">
+            <h2>Popular Games ({GAMES.length})</h2>
+            <Link href="/games" className="muted">View all →</Link>
+          </div>
+        }
+      />
 
       <WinShowcase />
+
+      <LiveWinsFeed />
 
       <AppInstall />
 

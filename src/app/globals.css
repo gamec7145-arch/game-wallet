@@ -693,3 +693,32 @@ a { color: #f5c518; }
   .slot-reel { width: 180px; height: 150px; }
   .slot-reel-tall { height: 450px; }
 }
+
+/* ---- Live Wins ticker + feed, Jackpot, category filter, game info ---- */
+.live-ticker { display: flex; align-items: center; gap: 12px; overflow: hidden; padding: 10px 14px; }
+.live-ticker-label { flex: 0 0 auto; background: linear-gradient(135deg, #f5c518, #b45309); color: #1a1005; font-weight: 900; font-size: 12px; letter-spacing: 1px; padding: 4px 10px; border-radius: 999px; }
+.live-ticker-viewport { overflow: hidden; flex: 1; mask-image: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent); -webkit-mask-image: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent); }
+.live-ticker-track { display: flex; gap: 28px; width: max-content; animation: liveTickerScroll 45s linear infinite; }
+.live-ticker-item { white-space: nowrap; font-size: 14px; }
+.live-ticker-dot { color: #f5c518; margin-left: 28px; }
+@keyframes liveTickerScroll { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+.live-dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: #22c55e; box-shadow: 0 0 10px #22c55e; animation: liveDotPulse 1.6s ease-in-out infinite; vertical-align: middle; margin-right: 6px; }
+@keyframes liveDotPulse { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
+.live-feed { display: flex; flex-direction: column; gap: 8px; }
+.live-win-item { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 10px 12px; background: rgba(255,255,255,.04); border: 1px solid rgba(245,197,24,.18); border-radius: 12px; animation: liveWinIn .4s ease; }
+@keyframes liveWinIn { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: translateY(0); } }
+.live-win-badge { background: linear-gradient(135deg, #f5c518, #b45309); color: #1a1005; font-weight: 900; font-size: 11px; letter-spacing: 1px; padding: 3px 8px; border-radius: 999px; }
+.live-win-name { font-weight: 800; }
+.live-win-time { margin-left: auto; font-size: 12px; }
+.jackpot-card { text-align: center; padding: 22px 16px; background: linear-gradient(180deg, rgba(245,197,24,.14), rgba(245,197,24,.03) 60%, transparent); }
+.jackpot-label { font-weight: 900; letter-spacing: 3px; font-size: 13px; color: #fde68a; }
+.jackpot-num { font-size: clamp(38px, 9vw, 58px); font-weight: 900; line-height: 1.1; animation: jackpotPulse 2.2s ease-in-out infinite; }
+@keyframes jackpotPulse { 0%, 100% { text-shadow: 0 0 18px rgba(245,197,24,.45); } 50% { text-shadow: 0 0 34px rgba(245,197,24,.85); } }
+.jackpot-sub { margin: 8px 0 0; font-size: 13px; }
+.cat-chips { display: flex; gap: 8px; flex-wrap: wrap; margin: 4px 0 14px; }
+.cat-chip { padding: 8px 14px; border-radius: 999px; border: 1px solid rgba(255,255,255,.16); background: rgba(255,255,255,.04); color: #e5e7eb; font-weight: 700; font-size: 13px; cursor: pointer; }
+.cat-chip.active { background: linear-gradient(135deg, #f5c518, #b45309); color: #1a1005; border-color: #f5c518; }
+.game-info { display: flex; flex-wrap: wrap; gap: 10px; }
+.game-info-stat { flex: 1 1 90px; display: flex; flex-direction: column; gap: 2px; background: rgba(255,255,255,.04); border: 1px solid rgba(245,197,24,.18); border-radius: 12px; padding: 10px 12px; text-align: center; }
+.game-info-stat span { font-size: 12px; }
+.game-info-stat strong { font-size: 16px; }

@@ -3,6 +3,23 @@
 // a short description, how to win, max multiplier, min bet and a badge.
 // `art` picks the CSS/SVG artwork rendered on the card (no emoji anywhere).
 // `glyph` is a plain typographic mark used inside the artwork.
+// Game categories for the filter tabs on Home and /games. Every game slug
+// belongs to exactly one category.
+export const GAME_CATEGORIES = {
+  crash: { label: "Crash", slugs: ["fly", "limbo"] },
+  slots: { label: "Slots", slugs: ["spin"] },
+  cards: { label: "Cards", slugs: ["hilo", "dragon-tiger", "baccarat", "andar-bahar"] },
+  board: { label: "Board", slugs: ["ludo", "carrom"] },
+  numbers: { label: "Numbers", slugs: ["dice", "number", "keno", "color", "roulette", "jhandi-munda"] },
+  arcade: { label: "Arcade", slugs: ["mines", "tower", "plinko", "wheel", "coin", "rps", "penalty"] },
+};
+export function categoryOf(slug) {
+  for (const [key, c] of Object.entries(GAME_CATEGORIES)) {
+    if (c.slugs.includes(slug)) return key;
+  }
+  return "arcade";
+}
+
 export const GAMES = [
   { slug: "spin", name: "Spin", art: "spin", glyph: "7", tagline: "3 matching symbols = 10x",
     desc: "Spin the slots and match 3 symbols to hit the jackpot.",
