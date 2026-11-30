@@ -521,3 +521,53 @@ h1, h2, h3, .rn-logo-text, .brand-name { font-family: 'Cinzel', 'Noto Sans Benga
 .win-showcase-foot { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
 .win-showcase-name { font-family: 'Bebas Neue', 'Oswald', sans-serif; font-size: 28px; letter-spacing: 2px; color: #f5c518; }
 .win-showcase-foot .banner-dots { margin-left: auto; }
+
+/* ============ Overly cinematic — BG, side rails, frames, typography ============ */
+
+/* 1. Cinematic site background: fixed gold glow top + red glow bottom + vignette,
+   with a live gold-dust field (GoldDust canvas in layout.js). Behind everything. */
+.site-bg { position: fixed; inset: 0; z-index: 0; pointer-events: none;
+  background:
+    radial-gradient(90% 55% at 50% -5%, rgba(245,197,24,.17), transparent 60%),
+    radial-gradient(70% 45% at 50% 110%, rgba(225,29,72,.11), transparent 60%),
+    linear-gradient(180deg, #0a0c16, #07080f 40%, #05060a); }
+.site-bg::after { content: ""; position: absolute; inset: 0;
+  background: radial-gradient(125% 105% at 50% 50%, transparent 55%, rgba(0,0,0,.55) 100%); }
+.site-bg-dust { position: absolute; inset: 0; width: 100%; height: 100%; }
+body { background: #05060a; }
+main.container, footer.site-footer { position: relative; z-index: 1; }
+
+/* 2. Gold side rails (wide screens only — phones stay clean). */
+.side-rail { display: none; }
+@media (min-width: 1200px) {
+  .side-rail { display: flex; position: fixed; top: 0; bottom: 0; width: 64px; z-index: 1; pointer-events: none;
+    flex-direction: column; align-items: center; justify-content: center; gap: 20px; }
+  .side-rail-left { left: 0; background: linear-gradient(90deg, rgba(245,197,24,.14), transparent); border-right: 1px solid rgba(245,197,24,.30); }
+  .side-rail-right { right: 0; background: linear-gradient(270deg, rgba(245,197,24,.14), transparent); border-left: 1px solid rgba(245,197,24,.30); }
+  .side-rail-label { writing-mode: vertical-rl; font-family: 'Cinzel', 'Noto Sans Bengali', serif; font-size: 13px; letter-spacing: 6px; color: rgba(245,197,24,.55); }
+  .side-rail-diamond { width: 10px; height: 10px; background: #f5c518; transform: rotate(45deg); box-shadow: 0 0 12px rgba(245,197,24,.8); }
+}
+
+/* 3. Double-frame cards — outer gold border, inner hairline frame, top gold line. */
+.card { position: relative; border: 1px solid rgba(245,197,24,.34);
+  box-shadow: 0 12px 32px rgba(0,0,0,.55), inset 0 1px 0 rgba(245,197,24,.14); }
+.card::before { content: ""; position: absolute; inset: 6px; border: 1px solid rgba(245,197,24,.20); border-radius: 9px; pointer-events: none; }
+.card::after { content: ""; position: absolute; top: 0; left: 24px; right: 24px; height: 2px;
+  background: linear-gradient(90deg, transparent, rgba(245,197,24,.75), transparent); pointer-events: none; }
+
+/* 4. Cinematic typography — gold-gradient headings with glow, gold logo, gold rules. */
+h1 { background: linear-gradient(90deg, #fff7d6, #f5c518 55%, #f59e0b); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 2px 10px rgba(245,197,24,.30)); }
+h2 { background: linear-gradient(90deg, #fde68a, #f5c518); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.section-head h2::after { content: ""; display: block; width: 56px; height: 2px; margin-top: 6px; background: linear-gradient(90deg, #f5c518, transparent); }
+.banner-title { background: linear-gradient(90deg, #fff7d6, #f5c518 60%, #f59e0b); -webkit-background-clip: text; background-clip: text; color: transparent; text-shadow: none; filter: drop-shadow(0 4px 16px rgba(0,0,0,.7)); }
+.rn-logo-text { background: linear-gradient(90deg, #fff7d6, #f5c518); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 0 10px rgba(245,197,24,.45)); }
+.rn-header { border-bottom: 1px solid rgba(245,197,24,.45); box-shadow: 0 8px 30px rgba(0,0,0,.6), 0 1px 0 rgba(245,197,24,.25); }
+
+/* 5. Cinematic buttons + hero + bottom nav — gold primary actions, gold accents. */
+.btn { background: linear-gradient(180deg, #fde68a, #f5c518 45%, #d97706); color: #1a1005; border: 1px solid rgba(253,230,138,.65); box-shadow: 0 6px 20px rgba(245,197,24,.35), inset 0 1px 0 rgba(255,255,255,.55); }
+.btn:hover { background: linear-gradient(180deg, #fef3c7, #fbbf24 45%, #b45309); }
+.btn-secondary { background: linear-gradient(180deg, #1e293b, #0f172a); color: #fde68a; border: 1px solid rgba(245,197,24,.42); box-shadow: 0 4px 14px rgba(0,0,0,.4); }
+.btn-secondary:hover { background: linear-gradient(180deg, #273449, #16213a); }
+.hero { background: linear-gradient(135deg, #141a2e, #1a1405 55%, #2a0a12); }
+.hero-stats strong, .drawer-balance { color: #f5c518; }
+.bottom-nav { background: linear-gradient(180deg, #0b0d18, #07080f); border-top: 1px solid rgba(245,197,24,.38); }

@@ -3,6 +3,7 @@ import "./fonts.css";
 import Navbar from "../components/Navbar";
 import BottomNav from "../components/BottomNav";
 import RegisterSW from "../components/RegisterSW";
+import GoldDust from "../components/GoldDust";
 import { APP_NAME } from "../config";
 
 export const metadata = {
@@ -20,6 +21,21 @@ export default function RootLayout({ children }) {
   return (
     <html lang="en">
       <body>
+        {/* Cinematic site background: fixed gold glow + vignette + live gold dust. */}
+        <div className="site-bg" aria-hidden="true">
+          <GoldDust count={70} opacity={0.45} className="site-bg-dust" />
+        </div>
+        {/* Gold side rails (wide screens only; hidden on phones). */}
+        <div className="side-rail side-rail-left" aria-hidden="true">
+          <span className="side-rail-diamond" />
+          <span className="side-rail-label">RN777 • PLAY • WIN</span>
+          <span className="side-rail-diamond" />
+        </div>
+        <div className="side-rail side-rail-right" aria-hidden="true">
+          <span className="side-rail-diamond" />
+          <span className="side-rail-label">WITHDRAW • 24/7 • RN777</span>
+          <span className="side-rail-diamond" />
+        </div>
         <RegisterSW />
         <Navbar />
         <main className="container">{children}</main>
