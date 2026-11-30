@@ -2,6 +2,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useGame } from "../../../components/useGame";
+import { luckContext, luckForce, winCrossesCeiling } from "../../../lib/luck";
 import { GAME_CONFIG, CURRENCY } from "../../../config";
 
 const SYMBOLS = ["7", "BAR", "A", "K", "◆", "●"];
@@ -17,8 +18,43 @@ function makeStrip(finalThree) {
   return strip;
 }
 
+// Reels helpers — hidden luck-er jonno. final is [col0, col1, col2],
+// each [top, mid, bot].
+function reelsFromRows(top, mid, bot) {
+  return [0, 1, 2].map((i) => [top[i], mid[i], bot[i]]);
+}
+function randomSymbol() { return SYMBOLS[Math.floor(Math.random() * SYMBOLS.length)]; }
+// Ekti reels theke win koto hobe (amt diye) — result-eo etai use hoy.
+function reelWinAmount(final, amt) {
+  const rowWin = (row) => (row[0] === row[1] && row[1] === row[2] ? 3 : row[0] === row[1] || row[1] === row[2] || row[0] === row[2] ? 2 : 0);
+  const mid = final.map((f) => f[1]);
+  const top = final.map((f) => f[0]);
+  const bot = final.map((f) => f[2]);
+  const midWin = rowWin(mid);
+  if (midWin === 3) return amt * GAME_CONFIG.spin.threeMatch;
+  if (midWin === 2) return amt * GAME_CONFIG.spin.twoMatch;
+  if (rowWin(top) === 3 || rowWin(bot) === 3) return amt * 5;
+  return 0;
+}
+// Jor kore win: mid row-e 2-match (2x) — choto, steady win.
+function riggedWinReels() {
+  const x = randomSymbol();
+  let y = randomSymbol();
+  while (y === x) y = randomSymbol();
+  return reelsFromRows(
+    [randomSymbol(), randomSymbol(), randomSymbol()],
+    [x, x, y],
+    [randomSymbol(), randomSymbol(), randomSymbol()]
+  );
+}
+// Jor kore loss: prottek row-e 3 alada symbol — kono match nai.
+function riggedLossReels() {
+  const s = [...SYMBOLS].sort(() => Math.random() - 0.5).slice(0, 3);
+  return reelsFromRows([s[0], s[1], s[2]], [s[1], s[2], s[0]], [s[2], s[0], s[1]]);
+}
+
 export default function SpinPage() {
-  const { user, balance, loaded, placeBet, settle, playResult } = useGame();
+  const { user, balance, loaded, placeBet, settle } = useGame();
   const [bet, setBet] = useState("50");
   const [strips, setStrips] = useState([
     ["7", "BAR", "A"], ["◆", "●", "K"], ["A", "7", "BAR"],
@@ -32,7 +68,17 @@ export default function SpinPage() {
     const amt = Number(bet);
     const placed = placeBet(amt);
     if (!placed.ok) { setResult(placed.error); setWin(false); return; }
-    const final = [0, 1, 2].map(() => [0, 1, 2].map(() => SYMBOLS[Math.floor(Math.random() * SYMBOLS.length)]));
+    // Hidden luck: balance kom hole jor kore win, 250-er kachakachi
+    // hole jor kore loss; je win ceiling chhariye jeto seta age thekei loss.
+    // Reels-e ja dekhabe setai result, tai rigging ekhanei — spin shuru-te.
+    const { balance, ceiling } = luckContext();
+    const force = luckForce(balance, ceiling);
+    let final = [0, 1, 2].map(() => [0, 1, 2].map(() => SYMBOLS[Math.floor(Math.random() * SYMBOLS.length)]));
+    if (force === "win") {
+      const w = riggedWinReels();
+      if (!winCrossesCeiling(balance, reelWinAmount(w, amt), amt, ceiling)) final = w;
+    } else if (force === "loss") final = riggedLossReels();
+    if (winCrossesCeiling(balance, reelWinAmount(final, amt), amt, ceiling)) final = riggedLossReels();
     const newStrips = final.map((f) => makeStrip(f));
     setStrips(newStrips);
     setPos(0);
@@ -49,9 +95,8 @@ export default function SpinPage() {
       else if (midWin === 2) { winAmount = amt * GAME_CONFIG.spin.twoMatch; text = `2 matching on the middle line! You won ${CURRENCY}${winAmount}`; }
       else if (rowWin(top) === 3 || rowWin(bot) === 3) { winAmount = amt * 5; text = `3 in a row on the top/bottom line! You won ${CURRENCY}${winAmount} (5x)`; }
       else { text = "No match — you lost."; }
-      const r = playResult({ text, lossText: "No match — you lost.", flipText: "Win-ta line chhariye jeto — tai loss holo.", winAmount, bet: amt });
-      setResult(r.text); setWin(r.credited > 0);
-      settle({ game: "Spin", bet: amt, winAmount: r.credited, result: r.text });
+      setResult(text); setWin(winAmount > 0);
+      settle({ game: "Spin", bet: amt, winAmount, result: text });
       setSpinning(false);
     }, 1750);
   }

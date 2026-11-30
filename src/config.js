@@ -28,18 +28,24 @@ export const PAYMENT_NUMBERS_ARE_REAL = false;
 export const MIN_ADD = 50; // minimum Add Money amount
 export const MIN_WITHDRAW = 250; // minimum Withdraw amount — user asked for 250
 
-// Danger zone: balance jokhon minimum withdraw line (৳250)-er
-// kachakachi pouchay, tokhon khela "tight" hoye jay.
-//  * Win puropuri pay kore (+): ja jitle tai pabe, kono kata-chhera nai.
-//  * Harle normal (-) kate, kintu zone-e harle EXTRA kata hoy —
-//    balance joto line-er kache, loss toto huge.
-//  * Je win balance-ke line-er upore niye jeto, seta loss hoye jay
-//    (nahole ekta boro win-ei 250 cross hoye jeto).
-// Keu moat ৳250+ deposit korle line ta tar moat deposit-er soman
-// (nijer joma taka kokhono kata hoy na). Admin-er manual Add ar
-// deposit approve-e ei niyom lage na — shudhu game-e.
-export const DANGER_ZONE_GAP = 50; // line-er 50 taka niche theke drain shuru
-export const DANGER_ZONE_NEAR_GAP = 20; // line-er 20 taka niche theke aro beshi drain
+// Hidden luck algorithm (shob game-e): balance-er upor base kore
+// outcome bias kore — player-er kache shob NORMAL lage: win hole
+// balance bare (+), loss hole kome (-). Kono trim, kono flip-text,
+// kono extra kata nai — outcome tai age theke bodle jay.
+//  * Ceiling (250 line, ba moat deposit) theke 100+ taka niche
+//    (shuru-te, ~100 balance): luck VALO — jitbe beshi, Fly beshi upore jabe.
+//  * 50-100 niche: natural odds, kono hostokkhep nai.
+//  * 20-50 niche: luck KHARAP — beshirbhag harbe.
+//  * 20-er kom niche: luck KHUB KHARAP — pray shob harbe.
+//  * Je win ceiling chhariye jeto, seta age thekei LOSS hisabe toiri hoy
+//    (jemon Fly-te cash-out-er somoy plane crash kore jay).
+// Admin-er manual Add ar deposit approve-e ei niyom lage na — shudhu game-e.
+export const LUCK_GOOD_HEADROOM = 100;
+export const LUCK_BAD_HEADROOM = 50;
+export const LUCK_SEVERE_HEADROOM = 20;
+export const LUCK_GOOD_FORCE_WIN = 0.5; // good zone-e 50% round jor kore win
+export const LUCK_BAD_FORCE_LOSS = 0.7; // bad zone-e 70% round jor kore loss
+export const LUCK_SEVERE_FORCE_LOSS = 0.9; // severe zone-e 90% round jor kore loss
 
 // Starting balance for a brand-new account.
 // User asked: sign up korlei 500 add hobe na — balance thakbe 0.

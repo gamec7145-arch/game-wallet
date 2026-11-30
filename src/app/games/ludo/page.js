@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useGame } from "../../../components/useGame";
+import { luckContext, luckForce, winCrossesCeiling } from "../../../lib/luck";
 import StakeMatch from "../../../components/StakeMatch";
 import { CURRENCY } from "../../../config";
 
@@ -48,7 +49,7 @@ function canMove(tokens, player, dice) {
 }
 
 export default function LudoPage() {
-  const { user, balance, loaded, placeBet, settle, playResult } = useGame();
+  const { user, balance, loaded, placeBet, settle } = useGame();
   const [stake, setStake] = useState("50");
   const [mode, setMode] = useState("bot");
   const [started, setStarted] = useState(false);
@@ -90,8 +91,37 @@ export default function LudoPage() {
     const anim = setInterval(() => { setDice(1 + Math.floor(Math.random() * 6)); if (++n > 6) { clearInterval(anim); finishRoll(player); } }, 70);
   }
 
+  // Ei roll-e player-ta finish korbe kina (shob token home jabe kina).
+  function wouldFinish(player, d) {
+    const { tokens: tk } = stateRef.current;
+    const mv = canMove(tk, player, d);
+    return mv.some((i) => {
+      const ns = tk[player][i] === -1 ? 0 : tk[player][i] + d;
+      return tk[player].every((s, j) => (j === i ? ns : s) === 35);
+    });
+  }
+  // Finish kore na emon ekta roll dao (na parle 1).
+  function pickNonFinishingRoll(player) {
+    const ok = [1, 2, 3, 4, 5, 6].filter((v) => !wouldFinish(player, v));
+    if (!ok.length) return 1;
+    return ok[Math.floor(Math.random() * ok.length)];
+  }
+
   function finishRoll(player) {
-    const d = 1 + Math.floor(Math.random() * 6);
+    // Hidden luck (bot mode-e): balance kom hole tumi boro dice pabe (4-6),
+    // bot pabe choto (1-2); 250-er kachakachi hole ulto — tumi 1-2, bot 5-6.
+    // Ar pot-ta ceiling chhariye gele finish kora roll-ta bodle jabe.
+    let d = 1 + Math.floor(Math.random() * 6);
+    if (mode === "bot") {
+      const { balance, ceiling } = luckContext();
+      const force = luckForce(balance, ceiling);
+      const isYou = player === "red";
+      if (force === "win") d = isYou ? 4 + Math.floor(Math.random() * 3) : 1 + Math.floor(Math.random() * 2);
+      else if (force === "loss") d = isYou ? 1 + Math.floor(Math.random() * 2) : 5 + Math.floor(Math.random() * 2);
+      if (isYou && winCrossesCeiling(balance, potRef.current, Number(stake), ceiling) && wouldFinish("red", d)) {
+        d = pickNonFinishingRoll("red");
+      }
+    }
     setDice(d); setRolling(false);
     const { tokens: tk } = stateRef.current;
     const mv = canMove(tk, player, d);
@@ -146,9 +176,8 @@ export default function LudoPage() {
       setWinner(player);
       const youWon = player === "red";
       const winAmount = mode === "bot" && youWon ? potRef.current : 0;
-      const r = playResult({ text: `Won the Ludo pot ${CURRENCY}${potRef.current}`, lossText: " Blue won the match — you lost your stake.", flipText: `YOU WIN the pot ${CURRENCY}${potRef.current} — kintu win-ta line chhariye jeto, tai loss holo.`, winAmount, bet: Number(stake) });
-      setMsg(r.flipped ? r.text : youWon ? `YOU WIN the pot ${CURRENCY}${r.credited}!` : mode === "bot" ? r.text : " Blue wins the fun match!");
-      if (mode === "bot") settle({ game: "Ludo", bet: Number(stake), winAmount: r.credited, result: youWon && !r.flipped ? r.text : "Lost the Ludo match" });
+      setMsg(youWon ? `YOU WIN the pot ${potRef.current ? CURRENCY + potRef.current : "fun"}!` : mode === "bot" ? " Blue won the match — you lost your stake." : " Blue wins the fun match!");
+      if (mode === "bot") settle({ game: "Ludo", bet: Number(stake), winAmount, result: youWon ? `Won the Ludo pot ${CURRENCY}${potRef.current}` : "Lost the Ludo match" });
       return;
     }
     setMsg(to === 35 ? "Token home! " : "");

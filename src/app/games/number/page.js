@@ -3,11 +3,12 @@ import { useState } from "react";
 import Link from "next/link";
 import BetBox from "../../../components/BetBox";
 import { useGame } from "../../../components/useGame";
+import { luckContext, luckForce, winCrossesCeiling } from "../../../lib/luck";
 import { CURRENCY } from "../../../config";
 
 // Number Guess: pick a number from 1 to 10. Exact match pays 8x.
 export default function NumberPage() {
-  const { user, balance, loaded, placeBet, settle, playResult } = useGame();
+  const { user, balance, loaded, placeBet, settle } = useGame();
   const [bet, setBet] = useState("50");
   const [pick, setPick] = useState("5");
   const [drawn, setDrawn] = useState(null);
@@ -24,7 +25,15 @@ export default function NumberPage() {
     const cycler = setInterval(() => {
       setDrawn(1 + Math.floor(Math.random() * 10));
     }, 80);
-    const n = 1 + Math.floor(Math.random() * 10);
+    // Hidden luck: balance kom hole jor kore win, 250-er kachakachi
+    // hole jor kore loss; je win ceiling chhariye jeto seta age thekei loss.
+    const { balance, ceiling } = luckContext();
+    const force = luckForce(balance, ceiling);
+    let n = 1 + Math.floor(Math.random() * 10);
+    const otherNumber = () => { let v; do { v = 1 + Math.floor(Math.random() * 10); } while (v === Number(pick)); return v; };
+    if (force === "win" && n !== Number(pick) && !winCrossesCeiling(balance, amt * 8, amt, ceiling)) n = Number(pick);
+    else if (force === "loss" && n === Number(pick)) n = otherNumber();
+    if (n === Number(pick) && winCrossesCeiling(balance, amt * 8, amt, ceiling)) n = otherNumber();
     setTimeout(() => {
       clearInterval(cycler);
       setRolling(false);
@@ -34,9 +43,8 @@ export default function NumberPage() {
       const text = won
         ? ` The number was ${n} — exact match! You won ${CURRENCY}${winAmount} (8x)!`
         : `The number was ${n}, you picked ${pick} — you lost.`;
-      const r = playResult({ text, lossText: `The number was ${n}, you picked ${pick} — you lost.`, flipText: `The number was ${n} — exact match! Kintu win-ta line chhariye jeto, tai loss holo.`, winAmount, bet: amt });
-      setResult(r.text); setWin(r.credited > 0);
-      settle({ game: "Number Guess", bet: amt, winAmount: r.credited, result: r.text });
+      setResult(text); setWin(won);
+      settle({ game: "Number Guess", bet: amt, winAmount, result: text });
     }, 850);
   }
 

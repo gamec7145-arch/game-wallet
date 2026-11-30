@@ -3,13 +3,14 @@ import { useState } from "react";
 import Link from "next/link";
 import BetBox from "../../../components/BetBox";
 import { useGame } from "../../../components/useGame";
+import { luckContext, luckForce, winCrossesCeiling } from "../../../lib/luck";
 import { GAME_CONFIG, CURRENCY } from "../../../config";
 
 // Mines: 5x5 grid with 5 hidden mines. Click safe tiles to grow the
 // multiplier (+0.5x per safe tile). Cash out any time — hit a mine and
 // you lose the whole bet.
 export default function MinesPage() {
-  const { user, balance, loaded, placeBet, settle, playResult } = useGame();
+  const { user, balance, loaded, placeBet, settle } = useGame();
   const [bet, setBet] = useState("50");
   const [mines, setMines] = useState([]);
   const [revealed, setRevealed] = useState([]);
@@ -31,25 +32,45 @@ export default function MinesPage() {
 
   function clickTile(i) {
     if (!playing || revealed.includes(i)) return;
+    // Hidden luck: balance kom hole mine-e click korleo tile-ta safe hoye
+    // jabe, 250-er kachakachi hole safe tile-o mine hoye jabe; ar je
+    // tile-e click korle cash-out win-ta ceiling chhariye jeto, setao mine.
+    const { balance, ceiling } = luckContext();
+    const force = luckForce(balance, ceiling);
     const next = [...revealed, i];
+    let isMine = mines.includes(i);
+    let liveMines = mines;
+    if (!isMine) {
+      const safeAfter = next.filter((x) => !mines.includes(x)).length;
+      const newMult = 1 + safeAfter * GAME_CONFIG.mines.perSafeTile;
+      const cashWin = Math.floor(Number(bet) * newMult);
+      if (force === "loss" || winCrossesCeiling(balance, cashWin, Number(bet), ceiling)) isMine = true;
+    } else if (force === "win") {
+      // Luck valo — mine-ta sore gelo, tile-ta safe.
+      isMine = false;
+      liveMines = mines.filter((m) => m !== i);
+      setMines(liveMines);
+    }
     setRevealed(next);
-    if (mines.includes(i)) {
+    if (isMine) {
       setPlaying(false);
-      const r = playResult({ text: `Mine! You lost ${CURRENCY}${bet}`, lossText: `Mine! You lost ${CURRENCY}${bet}`, winAmount: 0, bet: Number(bet) });
-      setResult(r.text); setWin(false);
-      settle({ game: "Mines", bet: Number(bet), winAmount: 0, result: r.text });
+      const text = `Mine! You lost ${CURRENCY}${bet}`;
+      setResult(text); setWin(false);
+      settle({ game: "Mines", bet: Number(bet), winAmount: 0, result: text });
     } else {
-      const safe = next.filter((x) => !mines.includes(x)).length;
+      const safe = next.filter((x) => !liveMines.includes(x)).length;
       setResult(`Safe! Multiplier now ${(1 + safe * GAME_CONFIG.mines.perSafeTile).toFixed(1)}x — cash out or keep going.`);
     }
   }
 
   function cashOut() {
     if (!playing) return;
+    // Cash-out win kokhono ceiling chharate pare na — tile reveal-er
+    // guard age thekei mult-ta oi porjonto jete dey nai.
     const winAmount = Math.floor(Number(bet) * mult);
-    const r = playResult({ text: `Cashed out at ${mult.toFixed(1)}x — you won ${CURRENCY}${winAmount}`, flipText: `Cashed out at ${mult.toFixed(1)}x — win-ta line chhariye jeto, tai loss holo.`, winAmount, bet: Number(bet) });
-    setPlaying(false); setResult(r.text); setWin(r.credited > 0);
-    settle({ game: "Mines", bet: Number(bet), winAmount: r.credited, result: r.text });
+    const text = `Cashed out at ${mult.toFixed(1)}x — you won ${CURRENCY}${winAmount}`;
+    setPlaying(false); setResult(text); setWin(winAmount > 0);
+    settle({ game: "Mines", bet: Number(bet), winAmount, result: text });
   }
 
   if (!loaded) return <p>Loading…</p>;

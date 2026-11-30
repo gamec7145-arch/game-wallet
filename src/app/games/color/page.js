@@ -3,12 +3,13 @@ import { useState } from "react";
 import Link from "next/link";
 import BetBox from "../../../components/BetBox";
 import { useGame } from "../../../components/useGame";
+import { luckContext, luckForce, winCrossesCeiling } from "../../../lib/luck";
 import { CURRENCY } from "../../../config";
 
 // Color Prediction: pick Red, Green or Violet.
 // Red/Green hit often and pay 2x; Violet is rare (10%) and pays 9x.
 export default function ColorPage() {
-  const { user, balance, loaded, placeBet, settle, playResult } = useGame();
+  const { user, balance, loaded, placeBet, settle } = useGame();
   const [bet, setBet] = useState("50");
   const [pick, setPick] = useState("red");
   const [landed, setLanded] = useState(null);
@@ -33,7 +34,15 @@ export default function ColorPage() {
       setLanded(keys[Math.floor(Math.random() * keys.length)]);
     }, 110);
     const roll = Math.random();
-    const color = roll < 0.1 ? "violet" : roll < 0.55 ? "red" : "green";
+    // Hidden luck: balance kom hole jor kore win, 250-er kachakachi
+    // hole jor kore loss; je win ceiling chhariye jeto seta age thekei loss.
+    const { balance, ceiling } = luckContext();
+    const force = luckForce(balance, ceiling);
+    let color = roll < 0.1 ? "violet" : roll < 0.55 ? "red" : "green";
+    const otherColor = pick === "red" ? "green" : "red";
+    if (force === "win" && color !== pick && !winCrossesCeiling(balance, amt * COLORS[pick].mult, amt, ceiling)) color = pick;
+    else if (force === "loss" && color === pick) color = otherColor;
+    if (color === pick && winCrossesCeiling(balance, amt * COLORS[pick].mult, amt, ceiling)) color = otherColor;
     setTimeout(() => {
       clearInterval(cycler);
       setCycling(false);
@@ -43,9 +52,8 @@ export default function ColorPage() {
       const text = won
         ? `It landed ${COLORS[color].label}! You won ${CURRENCY}${winAmount} (${COLORS[pick].mult}x)!`
         : `It landed ${COLORS[color].label} — you lost.`;
-      const r = playResult({ text, lossText: `It landed ${COLORS[color].label} — you lost.`, flipText: `It landed ${COLORS[color].label} — win-ta line chhariye jeto, tai loss holo.`, winAmount, bet: amt });
-      setResult(r.text); setWin(r.credited > 0);
-      settle({ game: "Color Prediction", bet: amt, winAmount: r.credited, result: r.text });
+      setResult(text); setWin(won);
+      settle({ game: "Color Prediction", bet: amt, winAmount, result: text });
     }, 900);
   }
 

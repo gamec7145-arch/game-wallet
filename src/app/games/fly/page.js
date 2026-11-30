@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useGame } from "../../../components/useGame";
+import { luckContext, luckForce, luckMode, winCrossesCeiling } from "../../../lib/luck";
 import { GAME_CONFIG, CURRENCY } from "../../../config";
 
 // Fly — Aviator style, like the screenshot: dark stage, red plane flying
@@ -50,7 +51,7 @@ function BetPanel({ index, amount, setAmount, flying, placed, cashedOut, winAmou
 }
 
 export default function FlyPage() {
-  const { user, balance, loaded, placeBet, settle, playResult } = useGame();
+  const { user, balance, loaded, placeBet, settle } = useGame();
   const [amounts, setAmounts] = useState(["10", "10"]);
   const [panels, setPanels] = useState([
     { placed: false, cashedOut: false, winAmount: 0 },
@@ -93,8 +94,34 @@ export default function FlyPage() {
     if (!flying && !panels.some((x, j) => j !== i && x.placed)) startFlight();
   }
 
+  // Plane crash korlo — interval theke ba cash-out guard theke daka hoy.
+  // Crash hole flight shesh: je panel cash-out kore nai tara harlo.
+  function doCrash() {
+    clearInterval(window.__flyTimer);
+    setFlying(false); setCrashed(true);
+    setHistory((h) => [crashRef.current, ...h].slice(0, 12));
+    setPanels((p) => {
+      p.forEach((panel, i) => {
+        if (panel.placed && !panel.cashedOut && !settledRef.current[i]) {
+          settledRef.current[i] = true;
+          settle({ game: "Fly", bet: Number(amounts[i]), winAmount: 0, result: `Crashed at ${crashRef.current.toFixed(2)}x` });
+        }
+      });
+      return p.map((x) => ({ ...x, placed: false }));
+    });
+    setResult(`FLEW AWAY at ${crashRef.current.toFixed(2)}x`);
+    setWin(false);
+  }
+
   function startFlight() {
-    crashRef.current = GAME_CONFIG.fly.minCrash + Math.random() * (GAME_CONFIG.fly.maxCrash - GAME_CONFIG.fly.minCrash);
+    // Hidden luck: balance kom hole plane beshi upore jabe (2.5–5x crash),
+    // 250-er kachakachi hole 1.0x-1.25x-e crash korbe — cash-out-er agei futbe.
+    const { balance, ceiling } = luckContext();
+    const force = luckForce(balance, ceiling);
+    const mode = luckMode(balance, ceiling);
+    if (force === "win") crashRef.current = 2.5 + Math.random() * 2.5;
+    else if (force === "loss") crashRef.current = mode === "severe" ? 1.0 + Math.random() * 0.1 : 1.0 + Math.random() * 0.25;
+    else crashRef.current = GAME_CONFIG.fly.minCrash + Math.random() * (GAME_CONFIG.fly.maxCrash - GAME_CONFIG.fly.minCrash);
     multRef.current = 1; setMult(1); setTrail([{ x: 4, y: 8 }]);
     setResult("Plane took off! Cash out before it crashes!"); setWin(null);
     setFlying(true); setCrashed(false);
@@ -105,23 +132,7 @@ export default function FlyPage() {
       setMult(m);
       setTrail((t) => [...t.slice(-60), { x: Math.min(96, 4 + (m - 1) * 14), y: Math.min(88, 8 + Math.pow(m - 1, 1.4) * 9) }]);
       if (m >= crashRef.current) {
-        clearInterval(window.__flyTimer);
-        setFlying(false); setCrashed(true);
-        setHistory((h) => [crashRef.current, ...h].slice(0, 12));
-        let crashNote = "";
-        setPanels((p) => {
-          p.forEach((panel, i) => {
-            if (panel.placed && !panel.cashedOut && !settledRef.current[i]) {
-              settledRef.current[i] = true;
-              const r = playResult({ text: `FLEW AWAY at ${crashRef.current.toFixed(2)}x`, lossText: `FLEW AWAY at ${crashRef.current.toFixed(2)}x`, winAmount: 0, bet: Number(amounts[i]) });
-              if (r.penalty > 0) crashNote = ` Danger zone-এ extra ${CURRENCY}${r.penalty} kata holo.`;
-              settle({ game: "Fly", bet: Number(amounts[i]), winAmount: 0, result: `Crashed at ${crashRef.current.toFixed(2)}x` });
-            }
-          });
-          return p.map((x) => ({ ...x, placed: false }));
-        });
-        setResult(`FLEW AWAY at ${crashRef.current.toFixed(2)}x` + crashNote);
-        setWin(false);
+        doCrash();
       }
     }, 120);
   }
@@ -129,21 +140,21 @@ export default function FlyPage() {
   function cashOutPanel(i) {
     if (!flying || !panels[i].placed || panels[i].cashedOut) return;
     const winAmount = Math.floor(Number(amounts[i]) * multRef.current);
-    const r = playResult({ text: `Cashed out at ${multRef.current.toFixed(2)}x — you won ${CURRENCY}${winAmount}`, flipText: `Cash out at ${multRef.current.toFixed(2)}x — win-ta line chhariye jeto, tai loss holo.`, winAmount, bet: Number(amounts[i]) });
-    settledRef.current[i] = true;
-    if (r.flipped) {
-      // Cash-out reject: ei panel-ta harlo, kintu plane urtei thakbe
-      // (onno panel-er jonno) — flight crash kora hobe na.
-      setPanels((p) => p.map((x, j) => (j === i ? { ...x, placed: false } : x)));
-      setResult(r.text);
-      setWin(false);
-      settle({ game: "Fly", bet: Number(amounts[i]), winAmount: 0, result: r.text });
+    // Hidden luck guard: ei cash-out-e win-ta ceiling chhariye jeto —
+    // cash-out-er bodole plane ekhanei crash korbe. Player-er kache
+    // eta ekdom normal crash-i lage ("ektu deri hoye gelo").
+    const { balance, ceiling } = luckContext();
+    if (winCrossesCeiling(balance, winAmount, Number(amounts[i]), ceiling)) {
+      crashRef.current = multRef.current;
+      doCrash();
       return;
     }
-    setPanels((p) => p.map((x, j) => (j === i ? { ...x, cashedOut: true, winAmount: r.credited } : x)));
-    setResult(r.text);
-    setWin(r.credited > 0);
-    settle({ game: "Fly", bet: Number(amounts[i]), winAmount: r.credited, result: r.text });
+    const text = `Cashed out at ${multRef.current.toFixed(2)}x — you won ${CURRENCY}${winAmount}`;
+    settledRef.current[i] = true;
+    setPanels((p) => p.map((x, j) => (j === i ? { ...x, cashedOut: true, winAmount } : x)));
+    setResult(text);
+    setWin(winAmount > 0);
+    settle({ game: "Fly", bet: Number(amounts[i]), winAmount, result: text });
   }
 
   if (!loaded) return <p>Loading…</p>;

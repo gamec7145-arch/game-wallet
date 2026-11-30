@@ -3,11 +3,12 @@ import { useState } from "react";
 import Link from "next/link";
 import BetBox from "../../../components/BetBox";
 import { useGame } from "../../../components/useGame";
+import { luckContext, luckForce, winCrossesCeiling } from "../../../lib/luck";
 import { CURRENCY } from "../../../config";
 
 // Coin Flip: pick Heads or Tails. Correct guess pays 2x.
 export default function CoinPage() {
-  const { user, balance, loaded, placeBet, settle, playResult } = useGame();
+  const { user, balance, loaded, placeBet, settle } = useGame();
   const [bet, setBet] = useState("50");
   const [pick, setPick] = useState("heads");
   const [coin, setCoin] = useState("RN777");
@@ -25,16 +26,24 @@ export default function CoinPage() {
     }, 110);
     setTimeout(() => {
       clearInterval(cycler);
-      const landed = Math.random() < 0.5 ? "heads" : "tails";
+      // Hidden luck: balance kom hole jor kore win, 250-er kachakachi
+      // hole jor kore loss; je win ceiling chhariye jeto seta age thekei loss.
+      const { balance, ceiling } = luckContext();
+      const force = luckForce(balance, ceiling);
+      let landed = Math.random() < 0.5 ? "heads" : "tails";
+      if (force === "win") landed = pick;
+      else if (force === "loss") landed = pick === "heads" ? "tails" : "heads";
+      if (landed === pick && winCrossesCeiling(balance, amt * 2, amt, ceiling)) {
+        landed = pick === "heads" ? "tails" : "heads";
+      }
       setCoin(landed === "heads" ? "HEADS" : "TAILS");
       const won = landed === pick;
       const winAmount = won ? amt * 2 : 0;
       const text = won
         ? `It landed ${landed}! You won ${CURRENCY}${winAmount} (2x)!`
         : `It landed ${landed} — you lost.`;
-      const r = playResult({ text, lossText: `It landed ${landed} — you lost.`, flipText: `It landed ${landed} — win-ta line chhariye jeto, tai loss holo.`, winAmount, bet: amt });
-      setResult(r.text); setWin(r.credited > 0); setFlipping(false);
-      settle({ game: "Coin Flip", bet: amt, winAmount: r.credited, result: r.text });
+      setResult(text); setWin(won); setFlipping(false);
+      settle({ game: "Coin Flip", bet: amt, winAmount, result: text });
     }, 700);
   }
 

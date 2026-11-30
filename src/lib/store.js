@@ -3,7 +3,7 @@
 // in supabase/schema.sql so the UI works identically in both modes.
 // NOTE: Demo Mode is for testing only — passwords are stored in plain
 // text in the browser. In Supabase mode, auth is handled by Supabase Auth.
-import { DEMO_STARTING_BALANCE, DEMO_ADMIN, DEMO_USER, MIN_WITHDRAW, DANGER_ZONE_GAP, DANGER_ZONE_NEAR_GAP } from "../config";
+import { DEMO_STARTING_BALANCE, DEMO_ADMIN, DEMO_USER, MIN_WITHDRAW } from "../config";
 
 const KEYS = {
   users: "gw_users",
@@ -192,22 +192,6 @@ export function totalApprovedDeposits(userId) {
 // soman (nijer joma taka kokhono kata hoy na).
 export function playCeiling(userId) {
   return Math.max(MIN_WITHDRAW, totalApprovedDeposits(userId));
-}
-
-// Danger zone loss penalty: balance jokhon ceiling-er kachakachi,
-// harle bet-er upore EXTRA kata hoy. preBetBalance = bet katar
-// AGER balance. Zone-er baire (line-er 50 taka niche): 0. Zone-e:
-// extra = bet ba balance-er 20%, jetai boro. Aro kache (line-er
-// 20 taka niche): extra = 2x bet ba balance-er 30%, jetai boro.
-// Pure (deposit read chara).
-export function zoneLossExtra(preBetBalance, bet, ceiling) {
-  const bal = Number(preBetBalance) || 0;
-  const b = Math.max(0, Math.floor(Number(bet) || 0));
-  const ceil = Number(ceiling) || MIN_WITHDRAW;
-  if (bal < ceil - DANGER_ZONE_GAP) return 0;
-  if (bal >= ceil - DANGER_ZONE_NEAR_GAP)
-    return Math.max(2 * b, Math.floor(bal * 0.3));
-  return Math.max(b, Math.floor(bal * 0.2));
 }
 
 export function setDepositStatus(id, status) {

@@ -3,6 +3,7 @@ import { useState } from "react";
 import Link from "next/link";
 import BetBox from "../../../components/BetBox";
 import { useGame } from "../../../components/useGame";
+import { luckContext, luckForce, winCrossesCeiling } from "../../../lib/luck";
 import { CURRENCY } from "../../../config";
 
 // Hi-Lo Card: a card is shown (1–13, Ace low). Guess whether the next
@@ -11,7 +12,7 @@ const NAMES = { 1: "A", 11: "J", 12: "Q", 13: "K" };
 function cardName(v) { return NAMES[v] || String(v); }
 
 export default function HiloPage() {
-  const { user, balance, loaded, placeBet, settle, playResult } = useGame();
+  const { user, balance, loaded, placeBet, settle } = useGame();
   const [bet, setBet] = useState("50");
   const [first, setFirst] = useState(null);
   const [second, setSecond] = useState(null);
@@ -31,7 +32,21 @@ export default function HiloPage() {
   function guess(dir) {
     if (first === null || second !== null) return;
     const amt = Number(bet);
-    const next = 1 + Math.floor(Math.random() * 13);
+    // Hidden luck: balance kom hole jor kore win, 250-er kachakachi
+    // hole jor kore loss; je win ceiling chhariye jeto seta age thekei loss.
+    // Tie (refund) kokhono bodlano hoy na.
+    const { balance, ceiling } = luckContext();
+    const force = luckForce(balance, ceiling);
+    let next = 1 + Math.floor(Math.random() * 13);
+    const higherCards = first < 13 ? Array.from({ length: 13 - first }, (_, i) => first + 1 + i) : [];
+    const lowerCards = first > 1 ? Array.from({ length: first - 1 }, (_, i) => 1 + i) : [];
+    const pickOne = (arr) => arr[Math.floor(Math.random() * arr.length)];
+    const isWinCard = (v) => (dir === "higher" && v > first) || (dir === "lower" && v < first);
+    const winCards = dir === "higher" ? higherCards : lowerCards;
+    const loseCards = dir === "higher" ? lowerCards : higherCards;
+    if (force === "win" && !isWinCard(next) && next !== first && winCards.length && !winCrossesCeiling(balance, amt * 2, amt, ceiling)) next = pickOne(winCards);
+    else if (force === "loss" && isWinCard(next)) next = loseCards.length ? pickOne(loseCards) : first;
+    if (isWinCard(next) && winCrossesCeiling(balance, amt * 2, amt, ceiling)) next = loseCards.length ? pickOne(loseCards) : first;
     // Flip the second card in with a short delay so it feels like a real deal.
     setSecond(-1);
     setTimeout(() => setSecond(next), 350);
@@ -45,9 +60,8 @@ export default function HiloPage() {
     } else {
       text = ` First ${cardName(first)}, next ${cardName(next)} — wrong, you lost.`;
     }
-    const r = playResult({ text, lossText: ` First ${cardName(first)}, next ${cardName(next)} — wrong, you lost.`, flipText: ` First ${cardName(first)}, next ${cardName(next)} — correct! Kintu win-ta line chhariye jeto, tai loss holo.`, winAmount, bet: amt });
-    setResult(r.text); setWin(r.credited > 0);
-    settle({ game: "Hi-Lo Card", bet: amt, winAmount: r.credited, result: r.text });
+    setResult(text); setWin(winAmount > 0);
+    settle({ game: "Hi-Lo Card", bet: amt, winAmount, result: text });
   }
 
   if (!loaded) return <p>Loading…</p>;

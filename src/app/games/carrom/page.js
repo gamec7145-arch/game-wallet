@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useGame } from "../../../components/useGame";
+import { luckContext, luckForce } from "../../../lib/luck";
 import StakeMatch from "../../../components/StakeMatch";
 import { CURRENCY } from "../../../config";
 
@@ -24,7 +25,7 @@ function freshCoins() {
 }
 
 export default function CarromPage() {
-  const { user, balance, loaded, placeBet, settle, playResult } = useGame();
+  const { user, balance, loaded, placeBet, settle } = useGame();
   const canvasRef = useRef(null);
   const coinsRef = useRef(freshCoins());
   const strikerRef = useRef({ x: SIZE / 2, y: SIZE - 45, vx: 0, vy: 0, r: 13 });
@@ -212,6 +213,18 @@ export default function CarromPage() {
       a = (Math.atan2(s.y - t.y, t.x - s.x) * 180) / Math.PI + 90;
       p = 45 + Math.random() * 35;
     }
+    if (mode === "bot") {
+      // Hidden luck: balance kom hole bot kharap khelbe (aim-e vul + durbol
+      // shot), 250-er kachakachi hole bot nikhut khelbe — player-ke harabe.
+      const { balance, ceiling } = luckContext();
+      const force = luckForce(balance, ceiling);
+      if (force === "win") {
+        a += (Math.random() - 0.5) * 50;
+        p = 25 + Math.random() * 20;
+      } else if (force === "loss") {
+        p = 60 + Math.random() * 20;
+      }
+    }
     shoot(a, p);
   }
 
@@ -235,9 +248,8 @@ export default function CarromPage() {
     if (w === "draw") { setMsg(" Draw! Stake returned."); if (mode === "bot") settle({ game: "Carrom", bet: Number(stake), winAmount: Number(stake), result: "Draw — stake returned" }); return; }
     const youWon = w === "you";
     const winAmount = mode === "bot" && youWon ? potRef.current : 0;
-    const r = playResult({ text: `Won the Carrom pot ${CURRENCY}${potRef.current}`, lossText: `Rival wins ${bot}–${you} — you lost your stake.`, flipText: `YOU WIN the pot ${CURRENCY}${potRef.current} (${you}–${bot}) — kintu win-ta line chhariye jeto, tai loss holo.`, winAmount, bet: Number(stake) });
-    setMsg(r.flipped ? r.text : youWon ? `YOU WIN the pot ${CURRENCY}${r.credited}! (${you}–${bot})` : mode === "bot" ? r.text : `Rival wins ${bot}–${you} in the fun match!`);
-    if (mode === "bot") settle({ game: "Carrom", bet: Number(stake), winAmount: r.credited, result: youWon && !r.flipped ? r.text : "Lost the Carrom match" });
+    setMsg(youWon ? `YOU WIN the pot ${potRef.current ? CURRENCY + potRef.current : "fun"}! (${you}–${bot})` : mode === "bot" ? `Rival wins ${bot}–${you} — you lost your stake.` : `Rival wins ${bot}–${you} in the fun match!`);
+    if (mode === "bot") settle({ game: "Carrom", bet: Number(stake), winAmount, result: youWon ? `Won the Carrom pot ${CURRENCY}${potRef.current}` : "Lost the Carrom match" });
   }
 
   function startMatch() {
