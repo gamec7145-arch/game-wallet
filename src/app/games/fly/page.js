@@ -5,10 +5,11 @@ import { useGame } from "../../../components/useGame";
 import { luckContext, flyCrashPoint } from "../../../lib/luck";
 import { CURRENCY } from "../../../config";
 
-// Fly — Aviator style, like the screenshot: dark stage, red plane flying
-// along a red curve, giant multiplier in the middle, history strip on top,
-// FUN MODE banner, players online, and TWO bet panels (Bet 1 + Bet 2)
-// each with - / + amount, quick amounts and a big green Bet / Cash Out button.
+// Fly — Aviator style: dark stage, red plane flying along a red curve,
+// giant multiplier in the middle, history strip on top, FUN MODE banner,
+// players online, and ONE bet panel (- / + amount, quick amounts and a big
+// Bet / Cash Out button). A single panel on purpose — two identical panels
+// for the same bet were a useless duplicate.
 const QUICK = [100, 200, 500, 10000];
 const FAKE_NAMES = ["Rahim", "Karim", "Sakib", "Tanvir", "Arif", "Nusrat", "Rafi", "Mim", "Hasan", "Riya"];
 
@@ -20,7 +21,7 @@ function fakeBets() {
   }));
 }
 
-function BetPanel({ index, amount, setAmount, flying, placed, cashedOut, winAmount, onBet, onCashOut, disabled }) {
+function BetPanel({ amount, setAmount, flying, placed, cashedOut, winAmount, onBet, onCashOut, disabled }) {
   return (
     <div className="aviator-panel">
       <div className="aviator-panel-tabs">
@@ -28,9 +29,9 @@ function BetPanel({ index, amount, setAmount, flying, placed, cashedOut, winAmou
         <span className="aviator-tab">Auto</span>
       </div>
       <div className="aviator-amount-row">
-        <button type="button" className="aviator-step" disabled={disabled} onClick={() => setAmount(String(Math.max(10, Number(amount) - 10)))}>−</button>
+        <button type="button" className="aviator-step" disabled={disabled || placed} onClick={() => setAmount(String(Math.max(10, Number(amount) - 10)))}>−</button>
         <span className="aviator-amount">{Number(amount).toFixed(2)}</span>
-        <button type="button" className="aviator-step" disabled={disabled} onClick={() => setAmount(String(Number(amount) + 10))}>+</button>
+        <button type="button" className="aviator-step" disabled={disabled || placed} onClick={() => setAmount(String(Number(amount) + 10))}>+</button>
         {!placed ? (
           <button type="button" className="aviator-bet-btn" disabled={disabled || flying} onClick={onBet}>
             Bet<br /><span>{Number(amount).toFixed(2)} BDT</span>
@@ -52,11 +53,8 @@ function BetPanel({ index, amount, setAmount, flying, placed, cashedOut, winAmou
 
 export default function FlyPage() {
   const { user, balance, loaded, placeBet, settle } = useGame();
-  const [amounts, setAmounts] = useState(["10", "10"]);
-  const [panels, setPanels] = useState([
-    { placed: false, cashedOut: false, winAmount: 0 },
-    { placed: false, cashedOut: false, winAmount: 0 },
-  ]);
+  const [amount, setAmount] = useState("10");
+  const [panel, setPanel] = useState({ placed: false, cashedOut: false, winAmount: 0 });
   const [mult, setMult] = useState(1);
   const [flying, setFlying] = useState(false);
   const [crashed, setCrashed] = useState(false);
@@ -68,7 +66,8 @@ export default function FlyPage() {
   const [win, setWin] = useState(null);
   const crashRef = useRef(0);
   const multRef = useRef(1);
-  const settledRef = useRef([false, false]);
+  const settledRef = useRef(false);
+  const betRef = useRef(0);
 
   useEffect(() => () => clearInterval(window.__flyTimer), []);
   useEffect(() => {
@@ -82,32 +81,28 @@ export default function FlyPage() {
   const px = Math.min(88, 4 + (mult - 1) * 14);
   const py = Math.min(72, 8 + Math.pow(mult - 1, 1.4) * 9);
 
-  function setAmount(i, v) {
-    setAmounts((a) => a.map((x, j) => (j === i ? v : x)));
-  }
-
-  function placePanel(i) {
-    const amt = Number(amounts[i]);
+  function placePanel() {
+    const amt = Number(amount);
     const placed = placeBet(amt);
     if (!placed.ok) { setResult(placed.error); setWin(false); return; }
-    setPanels((p) => p.map((x, j) => (j === i ? { ...x, placed: true, cashedOut: false, winAmount: 0 } : x)));
-    if (!flying && !panels.some((x, j) => j !== i && x.placed)) startFlight(amt);
+    betRef.current = amt;
+    setPanel({ placed: true, cashedOut: false, winAmount: 0 });
+    if (!flying) startFlight(amt);
   }
 
-  // Plane crash korlo — interval theke ba cash-out guard theke daka hoy.
-  // Crash hole flight shesh: je panel cash-out kore nai tara harlo.
+  // Plane crash korlo — interval theke daka hoy. Crash hole flight shesh:
+  // cash-out na kora bet-ta harlo. setPanel-er updater diye current panel
+  // pora hoy (interval-er closure stale hote pare).
   function doCrash() {
     clearInterval(window.__flyTimer);
     setFlying(false); setCrashed(true);
     setHistory((h) => [crashRef.current, ...h].slice(0, 12));
-    setPanels((p) => {
-      p.forEach((panel, i) => {
-        if (panel.placed && !panel.cashedOut && !settledRef.current[i]) {
-          settledRef.current[i] = true;
-          settle({ game: "Fly", bet: Number(amounts[i]), winAmount: 0, result: `Crashed at ${crashRef.current.toFixed(2)}x` });
-        }
-      });
-      return p.map((x) => ({ ...x, placed: false }));
+    setPanel((p) => {
+      if (p.placed && !p.cashedOut && !settledRef.current) {
+        settledRef.current = true;
+        settle({ game: "Fly", bet: betRef.current, winAmount: 0, result: `Crashed at ${crashRef.current.toFixed(2)}x` });
+      }
+      return { placed: false, cashedOut: false, winAmount: 0 };
     });
     setResult(`FLEW AWAY at ${crashRef.current.toFixed(2)}x`);
     setWin(false);
@@ -125,7 +120,7 @@ export default function FlyPage() {
     multRef.current = 1; setMult(1); setTrail([{ x: 4, y: 8 }]);
     setResult("Plane took off! Cash out before it crashes!"); setWin(null);
     setFlying(true); setCrashed(false);
-    settledRef.current = [false, false];
+    settledRef.current = false;
     window.__flyTimer = setInterval(() => {
       multRef.current = +(multRef.current + 0.05 + Math.random() * 0.12).toFixed(2);
       const m = multRef.current;
@@ -137,18 +132,18 @@ export default function FlyPage() {
     }, 120);
   }
 
-  function cashOutPanel(i) {
-    if (!flying || !panels[i].placed || panels[i].cashedOut) return;
-    const winAmount = Math.floor(Number(amounts[i]) * multRef.current);
+  function cashOutPanel() {
+    if (!flying || !panel.placed || panel.cashedOut) return;
+    const winAmount = Math.floor(betRef.current * multRef.current);
     // No guard here — Cash Out always pays the multiplier it shows. The
     // ceiling is enforced by the crash point itself (set at flight start),
     // never by flipping a win after the player clicked.
     const text = `Cashed out at ${multRef.current.toFixed(2)}x — you won ${CURRENCY}${winAmount}`;
-    settledRef.current[i] = true;
-    setPanels((p) => p.map((x, j) => (j === i ? { ...x, cashedOut: true, winAmount } : x)));
+    settledRef.current = true;
+    setPanel({ placed: true, cashedOut: true, winAmount });
     setResult(text);
     setWin(winAmount > 0);
-    settle({ game: "Fly", bet: Number(amounts[i]), winAmount, result: text });
+    settle({ game: "Fly", bet: betRef.current, winAmount, result: text });
   }
 
   if (!loaded) return <p>Loading…</p>;
@@ -214,8 +209,7 @@ export default function FlyPage() {
         </div>
       </div>
 
-      <BetPanel index={0} amount={amounts[0]} setAmount={(v) => setAmount(0, v)} flying={flying} placed={panels[0].placed} cashedOut={panels[0].cashedOut} winAmount={panels[0].winAmount} onBet={() => placePanel(0)} onCashOut={() => cashOutPanel(0)} disabled={false} />
-      <BetPanel index={1} amount={amounts[1]} setAmount={(v) => setAmount(1, v)} flying={flying} placed={panels[1].placed} cashedOut={panels[1].cashedOut} winAmount={panels[1].winAmount} onBet={() => placePanel(1)} onCashOut={() => cashOutPanel(1)} disabled={false} />
+      <BetPanel amount={amount} setAmount={setAmount} flying={flying} placed={panel.placed} cashedOut={panel.cashedOut} winAmount={panel.winAmount} onBet={placePanel} onCashOut={cashOutPanel} disabled={false} />
 
       {result && <p className={`result ${win === true ? "win result-win" : win === false ? "lose" : ""}`}>{result}</p>}
 
