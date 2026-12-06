@@ -25,27 +25,35 @@ export function isDemoNumber(number) {
 export const PAYMENT_NUMBERS_ARE_REAL = false;
 
 // Minimum amounts (in Taka, ৳)
-export const MIN_ADD = 50; // minimum Add Money amount
+export const MIN_ADD = 100; // minimum Add Money amount — user asked for 100
 export const MIN_WITHDRAW = 250; // minimum Withdraw amount — user asked for 250
 
 // Hidden luck algorithm (shob game-e): balance-er upor base kore
 // outcome bias kore — player-er kache shob NORMAL lage: win hole
 // balance bare (+), loss hole kome (-). Kono trim, kono flip-text,
 // kono extra kata nai — outcome tai age theke bodle jay.
-//  * Ceiling (250 line, ba moat deposit) theke 100+ taka niche
-//    (shuru-te, ~100 balance): luck VALO — jitbe beshi, Fly beshi upore jabe.
-//  * 50-100 niche: natural odds, kono hostokkhep nai.
-//  * 20-50 niche: luck KHARAP — beshirbhag harbe.
-//  * 20-er kom niche: luck KHUB KHARAP — pray shob harbe.
-//  * Je win ceiling chhariye jeto, seta age thekei LOSS hisabe toiri hoy
-//    (jemon Fly-te cash-out-er somoy plane crash kore jay).
-// Admin-er manual Add ar deposit approve-e ei niyom lage na — shudhu game-e.
-export const LUCK_GOOD_HEADROOM = 100;
-export const LUCK_BAD_HEADROOM = 50;
-export const LUCK_SEVERE_HEADROOM = 20;
+// SOFT CEILING: keu khel-e 250 touch korte parbe na — ashole soft line-ta
+// 200 (hard ceiling theke 50 niche). 200-er kachakachi gelei:
+//  * Fly-te biman taratari crash kore (1.00x-er kachakachi),
+//    cash-out-er agei futbe — kono win flip kora hoy na.
+//  * Onno game-e luck kharap hoye jay — pick milbe na (milenai dekhabe).
+// Headroom ekhon SOFT ceiling (200) theke mapa hoy, hard ceiling (250)
+// theke na. Admin-er manual Add ar deposit approve-e ei niyom lage na —
+// shudhu game-e.
+//  * Soft ceiling theke 80+ taka niche (shuru-te, ~100 balance):
+//    luck VALO — jitbe beshi, Fly beshi upore jabe.
+//  * 40-80 niche: natural odds, kono hostokkhep nai.
+//  * 10-40 niche: luck KHARAP — 80% harbe.
+//  * 10-er kom niche: luck KHUB KHARAP — 95% harbe.
+//  * Je win soft ceiling chhariye jeto, seta age thekei LOSS hisabe
+//    toiri hoy (pick milbe na).
+export const LUCK_SOFT_CEILING_GAP = 50; // soft ceiling = hard ceiling - 50
+export const LUCK_GOOD_HEADROOM = 80; // soft ceiling theke 80+ niche = good
+export const LUCK_BAD_HEADROOM = 40; // soft ceiling theke 40 niche theke = bad
+export const LUCK_SEVERE_HEADROOM = 10; // soft ceiling theke 10 niche theke = severe
 export const LUCK_GOOD_FORCE_WIN = 0.5; // good zone-e 50% round jor kore win
-export const LUCK_BAD_FORCE_LOSS = 0.7; // bad zone-e 70% round jor kore loss
-export const LUCK_SEVERE_FORCE_LOSS = 0.9; // severe zone-e 90% round jor kore loss
+export const LUCK_BAD_FORCE_LOSS = 0.8; // bad zone-e 80% round jor kore loss
+export const LUCK_SEVERE_FORCE_LOSS = 0.95; // severe zone-e 95% round jor kore loss
 
 // Starting balance for a brand-new account.
 // User asked: sign up korlei 500 add hobe na — balance thakbe 0.
