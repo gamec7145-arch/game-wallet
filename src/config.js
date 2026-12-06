@@ -5,13 +5,14 @@
 
 // Admin payment numbers — users send money to these numbers
 // when they use Add Money.
-// bKash is now the owner's REAL number (given 2026-11-30).
-// Nagad / Rocket are still the DEMO placeholder — replace them
-// with real numbers the same way when ready.
+// bKash + Rocket are now the owner's REAL number (01616567996 —
+// the same mobile number works for both bKash and Rocket).
+// Nagad is still DEMO and hidden from the Add Money page for now
+// (user 2026-12-07: "nagad apatoto rekhona").
 export const ADMIN_PAYMENT_NUMBERS = {
   bkash: "01616567996",
   nagad: "01900-000000",
-  rocket: "01900-000000",
+  rocket: "01616567996",
 };
 
 // Demo placeholder number. Any method still showing this is DEMO;

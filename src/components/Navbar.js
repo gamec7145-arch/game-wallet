@@ -12,7 +12,7 @@ const MENU_LINKS = [
   { href: "/", label: "Home", desc: "Back to the home page" },
   { href: "/games", label: "All Games", desc: "Play all 12 games" },
   { href: "/account", label: "My Account", desc: "Balance, history & profile" },
-  { href: "/add-money", label: "Add Money", desc: "bKash / Nagad / Rocket + TrxID" },
+  { href: "/add-money", label: "Add Money", desc: "bKash / Rocket + TrxID" },
   { href: "/withdraw", label: "Withdraw", desc: "Minimum withdraw ৳250" },
   { href: "/admin", label: "Admin Panel", desc: "Approve deposits, add balance" },
 ];

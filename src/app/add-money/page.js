@@ -8,7 +8,6 @@ import { supabase, isSupabaseConfigured } from "../../lib/supabase";
 
 const METHODS = [
   { id: "bkash", name: "bKash" },
-  { id: "nagad", name: "Nagad" },
   { id: "rocket", name: "Rocket" },
 ];
 
@@ -20,6 +19,7 @@ export default function AddMoneyPage() {
   const [msg, setMsg] = useState("");
   const [err, setErr] = useState("");
   const [pending, setPending] = useState([]);
+  const [copied, setCopied] = useState(false);
 
   useEffect(() => {
     seedDemoData();
@@ -27,6 +27,23 @@ export default function AddMoneyPage() {
     setUser(u);
     if (u) setPending(getDeposits(u.id));
   }, []);
+
+  async function copyNumber() {
+    const num = ADMIN_PAYMENT_NUMBERS[method];
+    try {
+      await navigator.clipboard.writeText(num);
+    } catch {
+      // Fallback for older browsers / non-secure contexts.
+      const ta = document.createElement("textarea");
+      ta.value = num;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      document.body.removeChild(ta);
+    }
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
+  }
 
   async function submit(e) {
     e.preventDefault();
@@ -76,7 +93,12 @@ export default function AddMoneyPage() {
         <p>
           Send money to this {METHODS.find((m) => m.id === method).name} number:
         </p>
-        <div className="balance">{number}</div>
+        <div style={{ display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
+          <div className="balance" style={{ margin: 0 }}>{number}</div>
+          <button type="button" className="btn" onClick={copyNumber} style={{ padding: "8px 16px", whiteSpace: "nowrap" }}>
+            {copied ? "Copied!" : "Copy"}
+          </button>
+        </div>
         {isDemoNumber(number) ? (
           <p><span className="badge">DEMO NUMBER</span> <span className="muted">Change it in src/config.js (ADMIN_PAYMENT_NUMBERS).</span></p>
         ) : (
