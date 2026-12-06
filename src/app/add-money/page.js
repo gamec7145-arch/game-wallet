@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { MIN_ADD, CURRENCY } from "../../config";
+import { ADMIN_PAYMENT_NUMBERS, isDemoNumber, MIN_ADD, CURRENCY } from "../../config";
 import { getCurrentUser, createDeposit, getDeposits, seedDemoData } from "../../lib/store";
 import { notifyAdminRequest } from "../../lib/notify";
 import { supabase, isSupabaseConfigured } from "../../lib/supabase";
@@ -55,12 +55,14 @@ export default function AddMoneyPage() {
     );
   }
 
+  const number = ADMIN_PAYMENT_NUMBERS[method];
+
   return (
     <div>
       <div className="card">
         <h1>Add Money</h1>
         <p className="muted">
-          1. Send money via the method you chose. 2. Enter the amount and your
+          1. Send money to the admin number below. 2. Enter the amount and your
           TrxID. 3. Submit — admin will check and add it to your balance.
         </p>
         <label>Payment method</label>
@@ -71,6 +73,15 @@ export default function AddMoneyPage() {
             </button>
           ))}
         </div>
+        <p>
+          Send money to this {METHODS.find((m) => m.id === method).name} number:
+        </p>
+        <div className="balance">{number}</div>
+        {isDemoNumber(number) ? (
+          <p><span className="badge">DEMO NUMBER</span> <span className="muted">Change it in src/config.js (ADMIN_PAYMENT_NUMBERS).</span></p>
+        ) : (
+          <p><span className="badge badge-green">OFFICIAL NUMBER</span> <span className="muted">Send Money to this number.</span></p>
+        )}
         <form onSubmit={submit}>
           <label>Amount ({CURRENCY}) — minimum {CURRENCY}{MIN_ADD}</label>
           <input type="number" min={MIN_ADD} value={amount} onChange={(e) => setAmount(e.target.value)} placeholder={`e.g. ${MIN_ADD}`} />
