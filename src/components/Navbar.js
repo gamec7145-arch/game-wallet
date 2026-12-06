@@ -32,9 +32,25 @@ export default function Navbar() {
   const [user, setUser] = useState(null);
   const [open, setOpen] = useState(false);
 
+  // Balance pill-ta LIVE thakte hobe — game khelle bet kata / win add howar
+  // sathe sathe uporer balance bodle jabe. Age shudhu page bodle (pathname)
+  // gele refresh hoto, tai game khelte khelle uporer balance puran-ta
+  // dekhaito — mone hoto game-ta balance-er shathe connected na. Ekhon
+  // proti 1 second-e store theke balance miliye dekha hoy; bodle gele
+  // tobei state update hoy (bodle na gele re-render hoy na).
   useEffect(() => {
     seedDemoData();
-    setUser(getCurrentUser());
+    const sync = () => {
+      const u = getCurrentUser();
+      setUser((prev) => {
+        if (!prev && !u) return prev;
+        if (prev && u && prev.id === u.id && prev.balance === u.balance && prev.email === u.email) return prev;
+        return u;
+      });
+    };
+    sync();
+    const t = setInterval(sync, 1000);
+    return () => clearInterval(t);
   }, [pathname]);
 
   useEffect(() => { setOpen(false); }, [pathname]);
